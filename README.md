@@ -1,0 +1,37 @@
+# DaiPhuc – Phân tích bán hàng, dự báo nhu cầu và tối ưu tồn kho cho cửa hàng BHS Đại Phúc
+
+Dự án thực tập tốt nghiệp (KHDL & PTKD – DUE). Dữ liệu: báo cáo "Bán hàng theo lợi nhuận" xuất từ KiotViet,
+**15/07/2025 – 02/08/2026** (~202 nghìn dòng hàng).
+
+## Luồng xử lý (mỗi bước một file, chạy theo thứ tự)
+
+| Bước | File | Việc làm | Kết quả |
+|---|---|---|---|
+| B01 | `src/b01_ingest.py` | Nạp Excel, đổi tên cột, ẩn danh người bán, băm file | `data/raw/raw_sales.parquet` |
+| B02 | `src/b02_clean.py` | 14 quy tắc chất lượng dữ liệu, cờ đánh dấu, chuẩn hoá nhóm hàng, tách 4 kênh, đối soát | `data/processed/stg_sales.parquet`, bảng chất lượng |
+| B03 | `src/b03_marts.py` | Bảng mart: hoá đơn, ngày × mã hàng, ngày × nhóm cấp 3, lịch lễ Âm/Dương | `data/processed/mart_*.parquet` |
+| B04 | `src/b04_eda.py` | Phân tích kinh doanh: xu hướng, cùng kỳ, giờ × thứ, ABC-XYZ, biên lợi nhuận, lễ Tết, giỏ hàng, hết hàng, mua sỉ, nhân viên | `reports/figures`, `reports/tables` |
+| B05 | `src/b05_forecast.py`, `b05b_shap.py` | Kiểm định trượt 12 tuần: 12 mô hình (Naive, MA, ETS, Croston, SBA, TSB, LightGBM Poisson/Tweedie, tổ hợp) | bảng điểm, dự báo |
+| B06 | `src/b06_inventory.py` | SS, ROP, EOQ, Min, Max theo ABC; phân vị newsvendor; mô phỏng chính sách; cảnh báo tồn kho | `outputs/chinh_sach_ton_kho.csv`, `outputs/canh_bao.csv` |
+| B07 | `src/b07_report.py` | Sinh báo cáo Word tự động từ các bảng/hình | `reports/Bao_cao_DaiPhuc.docx` |
+
+## Bảo mật
+- File Excel gốc và parquet **không** đưa lên git (`.gitignore`).
+- Tên nhân viên được thay bằng mã `NV01…` ngay ở tầng raw; ghi chú hoá đơn không xuất ra báo cáo.
+
+## Kết quả chính (tự sinh từ `outputs/facts_*.json`)
+- Doanh thu thuần 7,74 tỷ đồng, biên gộp 10,8%; đơn lớn 1,2% số hoá đơn nhưng 15,3% doanh thu.
+- 5.938 dòng có giá vốn 1,5–3 lần giá bán gây lỗ 143 triệu đồng → biên thực có thể là 12,9%.
+- Cùng kỳ 15/07–02/08: hoá đơn bán lẻ/ngày -10,1%, giá trị hoá đơn 7,3%.
+- Dự báo cấp nhóm cấp 3 (LGBM_Tweedie): WAPE tuần 38,0% so với 42,6% của cách nhẩm MA28 (chưa có ý nghĩa thống kê, Wilcoxon p = 0,27).
+- Mô phỏng 8 tuần, mã A+B: chính sách kết hợp fill rate 66,3% → 92,0%, tổng chi phí 62,8 → 25,4 triệu đồng; tồn kho TB 106 → 287 triệu đồng.
+
+## Chạy
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python src\run_all.py           # B01 -> B07, ~15 phút
+.venv\Scripts\python -m pytest -q tests        # 12 kiểm thử
+.venv\Scripts\streamlit run app\app.py         # ứng dụng
+```
+Báo cáo: `reports/Bao_cao_DaiPhuc.docx` (mở Word → chuột phải mục lục → Update Field nếu cần).

@@ -1,0 +1,17 @@
+numpy>=2.0,<2.3
+pandas>=2.2
+pyarrow
+openpyxl
+scipy
+scikit-learn
+lightgbm
+statsmodels
+matplotlib
+seaborn
+mlxtend
+lunardate
+shap
+python-docx
+pymupdf
+streamlit
+pytest

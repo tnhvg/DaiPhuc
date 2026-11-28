@@ -1,0 +1,15 @@
+﻿Vấn đề,Số dòng / ngày,Cách xử lý,Tỷ lệ
+"Dòng trùng (mã HĐ, mã hàng, thời gian, SL, giá)",0,Kiểm tra khoá; không phát hiện trùng,0.0
+"Phiếu trả hàng (mã TH, SL âm)",311,"Gắn cờ is_tra_hang; tách kênh TRA_HANG, không tính vào nhu cầu",0.00153396928115536
+Hàng 0 đồng / khuyến mại khai trương,595,Tách kênh KHUYEN_MAI_0D; loại khỏi biên lợi nhuận và dự báo,0.0029347643803454638
+Giá vốn bằng 0,5220,Điền trung vị giá vốn của mã; nếu không có thì theo tỷ lệ giá vốn/giá bán nhóm cấp 3,0.02574700851328289
+Giá vốn > 3 lần giá bán (nghi sai đơn vị),756,Thay giá vốn như trên; báo cáo riêng khoản 'lỗ giả',0.0037288770950271773
+Giảm giá cấp hoá đơn chưa phân bổ xuống dòng,1327,Phân bổ theo tỷ lệ tiền hàng của dòng trong hoá đơn,0.006545264424736858
+Nhóm hàng nằm sai cấp / nhóm đã xoá / chưa khai báo,608,Ánh xạ về đường dẫn 3 cấp chuẩn,0.0029988852827731796
+Nhóm hàng chỉ có 1–2 cấp,13041,Bổ sung cấp còn thiếu theo cấp trên ('… – khác'),0.06432312988921882
+Thuốc lá xếp trong ngành Chăm sóc cá nhân,14849,Tách thành ngành 'Thuốc lá' riêng,0.07324086770378116
+Số lượng lẻ (hàng cân ký),344,Giữ nguyên; chú ý khi làm tròn đặt hàng,0.0016967377257795621
+Thiếu mã vạch,10416,Không ảnh hưởng phân tích; dùng mã hàng làm khoá,0.05137563997593
+Thiếu thương hiệu,146579,Không dùng thương hiệu làm biến bắt buộc,0.7229829043809374
+Tên nhân viên (dữ liệu cá nhân),202742,Ẩn danh thành NV01…NV11 ngay ở tầng raw,1.0
+Ngày không có giao dịch (đóng cửa),14,Đánh dấu ngày đóng cửa; không coi là nhu cầu bằng 0,
