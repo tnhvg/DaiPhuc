@@ -35,3 +35,17 @@ python -m venv .venv
 .venv\Scripts\streamlit run app\app.py         # ứng dụng
 ```
 Báo cáo: `reports/Bao_cao_DaiPhuc.docx` (mở Word → chuột phải mục lục → Update Field nếu cần).
+
+## Ứng dụng web (kiến trúc học theo ShelfSense của nhóm tham khảo)
+```
+pipeline B04–B06 ──► app/build_payload.py ──► app/data/payload.json (chỉ số liệu tổng hợp)
+                                         └──► app/DaiPhuc_web.html (bản độc lập, mở thẳng bằng trình duyệt)
+Streamlit app/app.py: đọc payload.json ──► chèn vào app/daiphuc.html (HTML/CSS/JS + Chart.js) ──► nhúng toàn màn hình
+```
+7 màn hình: Tổng quan · Phân tích kinh doanh · Danh mục & chính sách · Dự báo AI · Kiểm kho & nhập hàng · Cảnh báo · Mô phỏng & phương pháp.
+Màn hình **Kiểm kho & nhập hàng**: nhập tồn hiện tại / hàng đang về (hoặc tải CSV `ma_hang,ton_hien_tai,hang_dang_ve`) →
+tồn khả dụng, mức cảnh báo (Đã hết → Sắp hết 7 ngày → Chạm Min → Tồn quá nhiều → Bình thường), lượng nên nhập = Max − tồn khả dụng, xuất đơn nhập hàng.
+
+## Báo cáo Word
+`src/b07_report.py` dựng báo cáo trên **khuôn file báo cáo cũ** (giữ bìa, cam đoan, cảm ơn, mục lục, xác nhận đơn vị thực tập, nhận xét),
+rồi `src/update_word.ps1` mở bằng Word để cập nhật mục lục, số trang danh mục bảng/hình và xuất PDF.

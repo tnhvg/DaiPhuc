@@ -13,6 +13,8 @@ data/processed/
 # Bí mật
 *.json
 !reports/tables/*.json
+!app/data/payload.json
+.claude/
 secrets.toml
 .streamlit/secrets.toml
 
