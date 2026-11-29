@@ -107,6 +107,9 @@ def main(out=None, lich_su=None, standalone=True):
     p["san_pham"] = recs(cs[keep], 3)
     p["tuan_8"] = [pd.Timestamp(t).strftime("%d/%m") for t in tuan_cuoi]
     p["canh_bao"] = recs(pd.read_csv(OUT / "canh_bao.csv", dtype={"ma_hang": str}).fillna(""))
+    f_vl = OUT / "facts_vong_lap.json"
+    if lich_su is None and f_vl.exists():   # lịch sử vòng lặp đã ghi nhận (kiểm định + các lần nạp dữ liệu thật)
+        lich_su = json.loads(f_vl.read_text(encoding="utf-8")).get("lich_su")
     if lich_su is None:                     # khởi tạo lịch sử vòng lặp từ 12 mốc kiểm định trượt
         import vong_lap as VL
         bt_mh = pd.read_parquet(STG / "backtest_ma_hang.parquet")
