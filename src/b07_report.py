@@ -100,6 +100,9 @@ def main():
         out = out.with_name("Bao_cao_DaiPhuc_ban_moi.docx")
         rep.save(out)
         print("Bao_cao_DaiPhuc.docx đang mở trong Word -> đã lưu sang", out.name)
+    rep._het_muc()
+    if rep.chua_dan:
+        print("[CẢNH BÁO] chưa được nhắc trong lời văn:", ", ".join(rep.chua_dan))
     print("Đã lưu", out, "| bảng:", len(rep.ds_bang), "| hình:", len(rep.ds_hinh))
 
 

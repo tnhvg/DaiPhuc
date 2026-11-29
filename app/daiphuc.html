@@ -253,7 +253,7 @@ textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px
  <!-- ============ ĐỀ XUẤT NHẬP HÀNG ============ -->
  <section class="page" id="p-order">
   <div class="grid g4" id="kpi-order"></div>
-  <div class="note" style="margin-top:18px">Dữ liệu bán không có số tồn kho, nên đề xuất được tính từ nhu cầu: <b>lượng cần có cho 7 ngày tới = dự báo 7 ngày + tồn kho an toàn (SS)</b>. Khi đặt hàng, chỉ cần trừ phần hàng còn trên kệ và trong kho. Mã nghi đang hết hàng được xếp lên đầu.</div>
+  <div class="note" style="margin-top:18px">Dữ liệu bán không có số tồn kho, nên đề xuất được tính từ nhu cầu: <b>lượng cần có cho 7 ngày tới = dự báo 7 ngày + tồn kho an toàn (SS)</b>, cộng thêm lượng dự phòng với mã hay được mua sỉ. Khi đặt hàng, chỉ cần trừ phần hàng còn trên kệ và trong kho. Mã nghi đang hết hàng được xếp lên đầu.</div>
   <div class="card" style="margin-top:18px">
    <div class="toolbar"><h3>Danh sách đề xuất</h3><input id="od-q" placeholder="⌕ Tìm mã / tên…" style="min-width:220px"/>
     <select id="od-pri"><option value="">Mọi mức ưu tiên</option><option value="1">Cao – nghi đang hết hàng</option><option value="2">Dự phòng đơn sỉ</option><option value="3">Hàng tươi – đặt ngắn ngày</option><option value="4">Theo dự báo</option></select>

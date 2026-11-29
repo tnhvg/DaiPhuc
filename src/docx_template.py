@@ -60,6 +60,15 @@ class TemplateReport:
         self._bm = 9000
         self.anchor = None
         self._letter_abs = self._abstract_of("12")
+        # theo dõi bảng/hình đã được nhắc tới trong lời văn; bảng/hình chưa nhắc sẽ được dẫn ở đoạn văn kế tiếp cùng mục
+        self._da_dan, self._cho_dan, self.chua_dan = set(), [], []
+
+    def _ghi_dan(self, text):
+        self._da_dan.update(re.findall(r"(?:Bảng \d+-\d+|Hình \d+\.\d+)(?![\d])", text))
+
+    def _het_muc(self):
+        self.chua_dan += [l for l in self._cho_dan if l not in self._da_dan]
+        self._cho_dan = []
 
     # ---------- tìm & xoá khối ----------
     def find_h1(self, text):
@@ -165,18 +174,32 @@ class TemplateReport:
     def h1(self, text, new_page=True, number=True):
         if number and text.upper().startswith("CHƯƠNG"):
             self.chuong += 1; self.n_bang = self.n_hinh = self.n_ct = 0
+        self._het_muc()
         p = self._p(style="Heading1", jc="center", page_break=True)
         self._run(p, text)
         return self._put(p)
 
     def h2(self, text):
+        self._het_muc()
         p = self._p(style="Heading2"); self._run(p, text); return self._put(p)
 
     def h3(self, text):
+        self._het_muc()
         p = self._p(style="Heading3"); self._run(p, text); return self._put(p)
 
     def p(self, text, indent=True, align="justify", italic=False, bold_prefix=None, size=None, space_after=None, keep_next=False):
         jc = {"justify": "both", "center": "center", "left": None, "right": "right"}[align]
+        self._ghi_dan(text)
+        can = [l for l in self._cho_dan if l not in self._da_dan]
+        if can:   # dẫn bảng/hình vừa trình bày ở câu đầu của đoạn văn kế tiếp
+            k, sau = len(text.rstrip()), 0
+            for i, ch in enumerate(text):   # dấu câu đầu tiên nằm ngoài ngoặc đơn
+                sau += (ch == "(") - (ch == ")")
+                if sau == 0 and ch in ".:;" and (i + 1 == len(text) or text[i + 1].isspace()):
+                    k = i; break
+            text = text[:k] + " (" + "; ".join(can) + ")" + text[k:]
+            self._da_dan.update(can)
+        self._cho_dan = []
         p = self._p(jc=jc, ind_first=567 if indent else None, keep_next=keep_next)
         if bold_prefix:
             self._run(p, bold_prefix, bold=True)
@@ -255,6 +278,8 @@ class TemplateReport:
         self._run(c, cap, bold=True)
         self._put(c)
         self.ds_bang.append((cap, self._bookmark(c)))
+        if self.chuong and f"Bảng {self.chuong}-{self.n_bang}" not in self._da_dan:
+            self._cho_dan.append(f"Bảng {self.chuong}-{self.n_bang}")
         ncol = len(df.columns)
         # cỡ chữ trong bảng như file cũ (13pt); chỉ thu nhỏ khi không đủ chỗ cho từ dài nhất của mỗi cột
         cols = [[str(c)] + ["" if (v is None or (isinstance(v, float) and pd.isna(v))) else str(v).strip("*") for v in df.iloc[:, j]]
@@ -265,12 +290,15 @@ class TemplateReport:
             ls = sorted(len(s) for s in col[1:]) or [len(col[0])]
             p90.append(ls[int(len(ls) * 0.9) - 1 if len(ls) > 1 else 0])
         PAD = 260
-        for font in [f for f in (13, 12, 11, 10, 9) if f <= co_chu_toi_da]:
+        for font in (13,):  # quy định: mọi văn bản cỡ 13, kể cả trong bảng
             cw = font * 12.5  # bề rộng một ký tự Times New Roman (twip), dư cho chữ hoa đậm và dấu tiếng Việt
             mn = [lw * cw + PAD for lw in longest_word]
             de = [max(m, min(p, 45) * cw + PAD) for m, p in zip(mn, p90)]
             if sum(mn) <= TEXT_W and (font <= 11 or sum(de) <= TEXT_W * 1.6 or ncol <= 4):
                 break
+        if sum(mn) > TEXT_W:
+            print(f"[CẢNH BÁO] bảng tràn ngang ở cỡ 13: {title} – cần {int(sum(mn))} > {TEXT_W} twip; từ dài: "
+                  + ", ".join(f"{c}={lw}" for c, lw in zip(df.columns, longest_word)))
         if sum(de) <= TEXT_W:
             ws = [d * TEXT_W / sum(de) for d in de]
         else:
@@ -279,21 +307,42 @@ class TemplateReport:
             ws = [m + (extra * g / sum(gap) if sum(gap) > 0 else 0) for m, g in zip(mn, gap)]
         ws = [int(w) for w in ws]
         ws[-1] += TEXT_W - sum(ws)
-        tbl = OxmlElement("w:tbl")
-        tp = _sub(tbl, "w:tblPr")
-        _sub(tp, "w:tblW", **{"w:w": TEXT_W, "w:type": "dxa"})
-        bd = _sub(tp, "w:tblBorders")
-        for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
-            _sub(bd, f"w:{side}", **{"w:val": "single", "w:sz": 8, "w:space": 0, "w:color": "000000"})
-        _sub(tp, "w:tblLayout", **{"w:type": "fixed"})
-        cm = _sub(tp, "w:tblCellMar")
-        for side, v in (("top", 40), ("left", 90), ("bottom", 40), ("right", 90)):
-            _sub(cm, f"w:{side}", **{"w:w": v, "w:type": "dxa"})
-        g = _sub(tbl, "w:tblGrid")
-        for w in ws:
-            _sub(g, "w:gridCol", **{"w:w": w})
+        def bang_moi():
+            tbl = OxmlElement("w:tbl")
+            tp = _sub(tbl, "w:tblPr")
+            _sub(tp, "w:tblW", **{"w:w": TEXT_W, "w:type": "dxa"})
+            bd = _sub(tp, "w:tblBorders")
+            for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+                _sub(bd, f"w:{side}", **{"w:val": "single", "w:sz": 8, "w:space": 0, "w:color": "000000"})
+            _sub(tp, "w:tblLayout", **{"w:type": "fixed"})
+            cm = _sub(tp, "w:tblCellMar")
+            for side, v in (("top", 40), ("left", 90), ("bottom", 40), ("right", 90)):
+                _sub(cm, f"w:{side}", **{"w:w": v, "w:type": "dxa"})
+            g = _sub(tbl, "w:tblGrid")
+            for w in ws:
+                _sub(g, "w:gridCol", **{"w:w": w})
+            return tbl
 
-        n_dong = len(df) + 1
+        # Ước lượng chiều cao từng dòng (pt) để chia bảng dài thành các phần vừa một trang.
+        # Quy định của Khoa: bảng sang trang thì ghi "(còn tiếp)" cuối trang trước và lặp lại tên bảng ở trang sau.
+        def cao(vals):
+            dong = 1
+            for j, v in enumerate(vals):
+                s = "" if (v is None or (isinstance(v, float) and pd.isna(v))) else str(v).strip("*")
+                cpl = max(1, int((ws[j] - 180) / 120))  # số ký tự mỗi dòng, ước lượng dư (chữ 13pt)
+                dong = max(dong, sum(max(1, -(-len(x) // cpl)) for x in (s.split("\n") or [""])))
+            return dong * 16.5 + 4.5
+        h_dau = cao(list(df.columns))
+        phan, cur, h = [], [], h_dau
+        GIOI_HAN = 560  # pt cho một phần (trang A4 lề 2 cm còn ~730 pt, chừa tên bảng, nguồn, đoạn văn đi kèm)
+        for _, r in df.iterrows():
+            hr = cao(list(r))
+            if cur and h + hr > GIOI_HAN:
+                phan.append(cur); cur, h = [], h_dau
+            cur.append(list(r)); h += hr
+        phan.append(cur)
+
+        tbl = None
 
         def row(vals, header=False, cuoi=False):
             tr = _sub(tbl, "w:tr")
@@ -307,15 +356,24 @@ class TemplateReport:
                     _sub(tcp, "w:vAlign", **{"w:val": "center"})
                 s = "" if (v is None or (isinstance(v, float) and pd.isna(v))) else str(v)
                 is_num = align_num and not header and bool(re.fullmatch(r"[-–+]?[\d.,]+%?( tr)?|–", s.strip()))
-                p = self._p(keep_next=(header or (not cuoi and n_dong <= 40)), keep_lines=True, after=0, line=276,
+                p = self._p(keep_next=(header or not cuoi), keep_lines=True, after=0, line=276,
                             jc="center" if header else ("right" if is_num else None))
                 bold = header or (s.startswith("**") and s.endswith("**"))
-                self._run(p, s.strip("*"), bold=bold, size=font if font != 13 else None)
+                self._run(p, s.strip("*"), bold=bold)
                 tc.append(p)
-        row(list(df.columns), header=True)
-        for i, (_, r) in enumerate(df.iterrows()):
-            row(list(r), cuoi=(i == len(df) - 1))
-        self._put(tbl)
+        for k, rows_k in enumerate(phan):
+            if k > 0:
+                ct = self._p(jc="right", after=0)
+                self._run(ct, "(còn tiếp)", italic=True)
+                self._put(ct)
+                c2 = self._p(keep_next=True, page_break=True)
+                self._run(c2, cap + " (tiếp theo)", bold=True)
+                self._put(c2)
+            tbl = bang_moi()
+            row(list(df.columns), header=True)
+            for i, r in enumerate(rows_k):
+                row(r, cuoi=(i == len(rows_k) - 1))
+            self._put(tbl)
         if note:
             self.note("Ghi chú: " + note)
         if source:
@@ -339,15 +397,19 @@ class TemplateReport:
         self._run(c, cap, bold=True, italic=True)
         self._put(c)
         self.ds_hinh.append((cap, self._bookmark(c)))
+        if self.chuong and f"Hình {self.chuong}.{self.n_hinh}" not in self._da_dan:
+            self._cho_dan.append(f"Hình {self.chuong}.{self.n_hinh}")
         if source:
             self.source(source if isinstance(source, str) else
                         "Nguồn: Em tính toán từ dữ liệu bán hàng KiotViet của cửa hàng BHS Đại Phúc (07/2025 – 08/2026).")
         return f"Hình {self.chuong}.{self.n_hinh}"
 
     def next_table(self):
+        self._da_dan.add(f"Bảng {self.chuong}-{self.n_bang + 1}")
         return f"Bảng {self.chuong}-{self.n_bang + 1}"
 
     def next_fig(self):
+        self._da_dan.add(f"Hình {self.chuong}.{self.n_hinh + 1}")
         return f"Hình {self.chuong}.{self.n_hinh + 1}"
 
     # ---------- danh mục bảng / hình (có PAGEREF để Word tự điền số trang) ----------
