@@ -1,7 +1,7 @@
 """B05 – Dự báo nhu cầu bán lẻ 7 ngày & kiểm định trượt theo thời gian (Chương 4).
 
 Hai cấp dự báo:
-  * nhom3   : nhóm hàng cấp 3 (cấp lập kế hoạch nhập hàng – giữ thiết kế của báo cáo cũ)
+  * nhom3   : nhóm hàng cấp 3 (cấp lập kế hoạch nhập hàng)
   * ma_hang : từng mã hàng nhóm A và B (cấp tính tồn kho an toàn – theo cách làm P18–P21)
 
 Thiết kế kiểm định (rolling origin): 12 mốc cắt theo tuần, mỗi mốc dự báo 7 ngày (T2–CN).

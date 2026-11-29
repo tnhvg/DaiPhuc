@@ -1,4 +1,4 @@
-"""B07 – Sinh báo cáo Word trên KHUÔN báo cáo cũ của sinh viên.
+"""B07 – Sinh báo cáo Word trên file mẫu trình bày (bìa, cam đoan, cảm ơn, mục lục, xác nhận, nhận xét).
 
 Giữ nguyên từ file cũ: 2 trang bìa (logo, tên đề tài, bảng ký), lời cam đoan, lời cảm ơn, mục lục (trường TOC),
 trang "Xác nhận của đơn vị thực tập" (ảnh scan) và hai trang nhận xét. Thay: tóm tắt, danh mục bảng/hình,
@@ -54,6 +54,9 @@ def main():
     # 2) Lời cam đoan: bỏ chi tiết Chronos (không còn dùng trong báo cáo này)
     rep.replace_text("kể cả mô hình Chronos, ", "")
     rep.replace_text("Toàn bộ quy trình, kể cả mô hình Chronos, được", "Toàn bộ quy trình được")
+    rep.replace_text("(Claude Code) để hỗ trợ lập trình, rà soát số liệu.",
+                     "(Claude Code) để hỗ trợ lập trình, xây dựng ứng dụng web và soạn thảo; phạm vi sử dụng được khai báo đầy đủ ở "
+                     "Phụ lục 5 theo Quy chế sử dụng AI của Khoa Thương mại điện tử.")
     # 3) Nội dung chính: thay toàn bộ từ "MỞ ĐẦU" tới trước "XÁC NHẬN CỦA ĐƠN VỊ THỰC TẬP"
     xn = rep.find_h1("XÁC NHẬN CỦA ĐƠN VỊ THỰC TẬP")
     md = rep.find_h1("MỞ ĐẦU")

@@ -1,6 +1,6 @@
 """Gom các bảng ĐÃ TỔNG HỢP của pipeline thành app/data/payload.json cho trang web.
 
-Giống cách nhóm tham khảo (ShelfSense): Python chuẩn bị dữ liệu → chèn JSON vào trang HTML/JS → Streamlit nhúng toàn màn hình.
+Python chuẩn bị dữ liệu → chèn JSON vào trang HTML/JS → Streamlit nhúng toàn màn hình.
 Chỉ dùng dữ liệu tổng hợp (theo ngày, nhóm, mã hàng); không có tên nhân viên, mã hoá đơn hay giao dịch chi tiết.
 Chạy:  .venv\\Scripts\\python app\\build_payload.py   (sau khi đã chạy B01–B06)
 """

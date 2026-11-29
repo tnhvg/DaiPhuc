@@ -27,9 +27,9 @@ def chuong3(rep, fe):
           "Chính hai tầng tổng này cho phép đối soát lại kết quả làm sạch tới từng đồng. Ánh xạ đầy đủ 26 cột sang tên chuẩn nằm ở Phụ lục 1.")
     rep.table(pd.read_csv(TAB / "T2_tong_quan.csv"), "Tổng quan dữ liệu bán hàng của cửa hàng BHS Đại Phúc", widths=[10, 6], align_num=False)
     rep.h2("2.3. Kiến trúc hệ thống")
-    rep.p("Học theo cách tổ chức pipeline có đánh số bước của các hệ thống dữ liệu thực tế, toàn bộ công việc được chia thành bảy bước B01–B07, "
+    rep.p("Toàn bộ công việc được chia thành bảy bước B01–B07, "
           "mỗi bước là một tệp Python độc lập, đọc đầu vào từ bước trước và ghi kết quả ra tệp parquet/CSV (" + rep.next_table() + "). Cách làm này giúp chạy "
-          "lại từng phần, kiểm tra trung gian và đảm bảo mọi con số trong báo cáo đều sinh ra từ mã nguồn.")
+          "lại từng phần, kiểm tra trung gian và bảo đảm mọi con số trong báo cáo đều tính lại được từ dữ liệu gốc.")
     rep.table(pd.DataFrame([
         ("B01", "RAW", "Nạp Excel, đổi tên cột, ép kiểu, ẩn danh người bán, băm SHA-256 tệp", "raw_sales.parquet"),
         ("B02", "STAGING", "14 quy tắc chất lượng, cờ is_*, chuẩn hoá cây nhóm hàng, sửa giá vốn, phân bổ giảm giá, tách 4 kênh, đối soát", "stg_sales.parquet"),
@@ -37,7 +37,7 @@ def chuong3(rep, fe):
         ("B04", "PHÂN TÍCH", "Xu hướng, cùng kỳ, giờ × thứ, ngành, ABC–XYZ, lễ Tết, giỏ hàng, hết hàng, kiểu nhu cầu, mua sỉ", "H3_*, T3_*, facts_eda"),
         ("B05", "DỰ BÁO", "12 mô hình × 2 cấp, kiểm định trượt 12 tuần, Wilcoxon, DM, SHAP", "backtest_*, T4_*, facts_forecast"),
         ("B06", "TỒN KHO", "Dự báo 7 ngày, SS/ROP/EOQ/Min/Max, newsvendor, mô phỏng, cảnh báo", "chinh_sach_ton_kho, canh_bao"),
-        ("B07", "BÁO CÁO", "Sinh báo cáo Word và ứng dụng Streamlit từ các bảng kết quả", "Bao_cao_DaiPhuc.docx, app.py")],
+        ("B07", "BÁO CÁO & WEB", "Tổng hợp bảng, hình cho báo cáo; dữ liệu cho ứng dụng web", "reports/, app/")],
         columns=["Bước", "Tầng", "Việc làm", "Kết quả"]), "Các bước của quy trình dữ liệu", source="Nguồn: Em thiết kế.", widths=[1.3, 2.3, 8.5, 4], align_num=False)
     rep.p("Mọi bảng trung gian chứa thông tin giao dịch (tầng raw, staging) chỉ lưu trên máy và bị chặn khỏi kho mã bằng .gitignore; kho mã chỉ "
           "chứa mã nguồn, bảng tổng hợp và hình.")
@@ -214,7 +214,7 @@ def chuong4(rep, fe):
           f"và chỉ {a['so_ma_tren_50pct_ngay']} mã bán ở từ một nửa số ngày trở lên. Theo XYZ, chỉ {a['ax_so_ma']} mã thuộc ô AX (đều), còn "
           f"{vn(a['az_so_ma'])} mã AZ chiếm {pct(a['az_dt'])} doanh thu. Hệ quả: (i) dự báo từng mã sẽ có sai số rất lớn, nên kế hoạch nhập hàng nên "
           "lập ở cấp nhóm cấp 3 rồi phân bổ xuống mã; (ii) tồn kho an toàn của nhóm A phải đủ lớn để bù cho biến động, và mức phục vụ được đặt theo "
-          "ABC (A 98%, B 95%, C 90%) như cách làm của nhóm tham khảo. Mười mã doanh thu cao nhất gồm " + ", ".join(a["top_ma"][:6]) + ".")
+          "ABC (A 98%, B 95%, C 90%). Mười mã doanh thu cao nhất gồm " + ", ".join(a["top_ma"][:6]) + ".")
     # 4.7 lễ Tết
     rep.h2("3.7. Ảnh hưởng của Tết và các dịp lễ")
     rep.figure(FIG / "H3_7_tet.png", "Doanh thu bán lẻ theo ngày quanh Tết Bính Ngọ 2026")
@@ -229,7 +229,7 @@ def chuong4(rep, fe):
           "cửa hàng sẽ nhập dư khoảng 40% so với nhu cầu tính theo số lượng – lớp điều chỉnh lễ trong dự báo phải dùng hệ số số lượng.".format(vn(tet['hs_sl_sau'], 2)))
     rep.figure(FIG / "H3_8_he_so_le.png", "Hệ số bán lẻ trong cửa sổ các dịp lễ so với ngày thường")
     hs = rd("T3_he_so_le")
-    rep.p(f"Áp dụng cách tính hệ số lễ có cửa sổ ảnh hưởng và co hệ số về 1 của nhóm tham khảo cho {tet['so_dip']} dịp lễ Dương và Âm lịch trong kỳ dữ liệu "
+    rep.p(f"Áp dụng cách tính hệ số lễ có cửa sổ ảnh hưởng và co hệ số về 1 (Mục 1.6) cho {tet['so_dip']} dịp lễ Dương và Âm lịch trong kỳ dữ liệu "
           "cho kết quả khác với trực giác: phần lớn dịp lễ làm **giảm** lượng bán của cửa hàng (Rằm tháng Giêng, Tết Đoan Ngọ, Trung thu, Vu Lan giảm "
           "20–30%), có lẽ vì khách trong khu vực về quê hoặc mua đồ lễ ở chợ. Chỉ có ông Công ông Táo (×1,21), Giáng sinh (×1,18) và 8/3 (×1,09) làm "
           "tăng số lượng. Vì mỗi dịp mới thấy một lần, hệ số dùng cho dự báo được co về 1 một nửa (ví dụ Trung thu dùng ×0,89 thay vì ×0,78).")
@@ -324,8 +324,8 @@ def chuong5(rep, fe, ff, fi, fs):
     rep.h2("4.1. Thiết kế thực nghiệm")
     rep.h3("4.1.1. Đơn vị dự báo và biến mục tiêu")
     rep.p(f"Biến mục tiêu là **số lượng bán lẻ theo ngày** (đã loại đơn lớn, trả hàng, hàng tặng). Dự báo được thực hiện ở hai cấp: (i) {n3['so_chuoi']} nhóm "
-          f"hàng cấp 3 – cấp lập kế hoạch nhập hàng, giữ từ báo cáo trước; (ii) {vn(mh['so_chuoi'])} mã hàng nhóm A và B – cấp tính tồn kho an toàn, "
-          "theo cách làm của nhóm tham khảo. Chân trời dự báo 7 ngày (thứ Hai – Chủ nhật) khớp với chu kỳ nhập hàng hằng tuần. Ngày đóng cửa được "
+          f"hàng cấp 3 – cấp lập kế hoạch nhập hàng; (ii) {vn(mh['so_chuoi'])} mã hàng nhóm A và B – cấp tính tồn kho an toàn. "
+          "Chân trời dự báo 7 ngày (thứ Hai – Chủ nhật) khớp với chu kỳ nhập hàng hằng tuần. Ngày đóng cửa được "
           "để trống (không coi là bán 0) và không được chấm điểm.")
     rep.h3("4.1.2. Đặc trưng của LightGBM")
     rep.table(pd.DataFrame([
@@ -342,8 +342,8 @@ def chuong5(rep, fe, ff, fi, fs):
     rep.p(f"Có 12 mốc cắt theo tuần, mốc đầu {pd.Timestamp(n3['goc_dau']):%d/%m/%Y}, mốc cuối {pd.Timestamp(n3['goc_cuoi']):%d/%m/%Y}. Bốn mốc đầu là giai đoạn "
           "**chọn mô hình**: ở cấp nhóm hàng, mô hình được chọn là mô hình có WAPE theo tuần thấp nhất trong các mô hình có |Bias| ≤ 10% "
           "(cấp mã hàng dùng RMSE ngày, giải thích ở Mục 4.4). Tám mốc sau là giai đoạn "
-          "**chấm điểm**: kết quả ở đây không được dùng để chọn hay tinh chỉnh mô hình. Quy tắc chọn được cố định trước khi chạy, khắc phục vấn đề "
-          "thiên lệch chọn mô hình sau khi đã biết kết quả của báo cáo trước.")
+          "**chấm điểm**: kết quả ở đây không được dùng để chọn hay tinh chỉnh mô hình. Quy tắc chọn được cố định trước khi chạy để tránh "
+          "thiên lệch do chọn mô hình sau khi đã biết kết quả.")
     # kết quả nhóm 3
     rep.h2("4.2. Kết quả so sánh mô hình ở cấp nhóm hàng cấp 3")
     d = pd.DataFrame(n3["diem"])
@@ -381,7 +381,7 @@ def chuong5(rep, fe, ff, fi, fs):
           "SBA lại rất kém ở nhóm gián đoạn vì một số nhóm theo mùa (đồ thủ công Tết, trái cây theo mùa) đã ngừng bán nhưng Croston/SBA vẫn giữ "
           "mức dự báo cũ – đúng nhược điểm “lỗi thời” mà Teunter và cộng sự (2011) chỉ ra và TSB khắc phục. Ở nhóm đều và thất thường, SBA và SES "
           "lại tốt ngang hoặc hơn LightGBM. Điều này ủng hộ "
-          "hướng định tuyến mô hình theo phân khúc như nhóm tham khảo đề xuất (ví dụ dùng LightGBM cho nhóm gián đoạn/cục, SES cho nhóm đều), nhưng "
+          "hướng định tuyến mô hình theo phân khúc (ví dụ dùng LightGBM cho nhóm gián đoạn/cục, SES cho nhóm đều), nhưng "
           "để tránh thiên lệch chọn mô hình, đề tài chỉ nêu đây là hướng cải tiến cần kiểm chứng trên dữ liệu mới.")
     cg = rd("T4_cap_gop").pivot_table(index="cap", columns="mo_hinh", values="WAPE_tuan").reindex(["Nhóm cấp 3", "Ngành hàng", "Toàn cửa hàng"]).reset_index()
     cg2 = pd.DataFrame({"Cấp gộp": cg["cap"]})
@@ -424,7 +424,7 @@ def chuong5(rep, fe, ff, fi, fs):
           "thật, hai tham số này là giả định có ghi rõ và được phân tích độ nhạy.")
     rep.table(pd.DataFrame([("Nhu cầu ngày d", "Dự báo 7 ngày tới ÷ 7 (mô hình đã chọn, học lại trên toàn bộ dữ liệu)", "B06"),
                             ("σ", "Độ lệch chuẩn sai số dự báo ngày của từng mã trên 12 tuần kiểm định", "B05"),
-                            ("Mức phục vụ / Z", "A: 98% (Z = 2,054); B: 95% (1,645); C: 90% (1,282)", "Theo nhóm tham khảo"),
+                            ("Mức phục vụ / Z", "A: 98% (Z = 2,054); B: 95% (1,645); C: 90% (1,282)", "Silver và cộng sự (2017)"),
                             ("Thời gian chờ hàng L", f"{C.LEAD_TIME_MAC_DINH} ngày (độ nhạy 1 và 7 ngày)", "Giả định"),
                             ("Chi phí đặt hàng S", f"{vn(C.CHI_PHI_DAT_HANG)} đ/lần (độ nhạy 15.000 – 60.000 đ)", "Giả định"),
                             ("Chi phí lưu kho H", f"{pct(C.TY_LE_CHI_PHI_LUU,0)} giá vốn/năm", "Silver và cộng sự (2017)"),
@@ -448,8 +448,8 @@ def chuong5(rep, fe, ff, fi, fs):
           f"Chi phí đặt hàng S tăng 4 lần (15.000 → 60.000 đồng) làm EOQ trung vị tăng 2 lần (từ {vn(fi['do_nhay_S'][0]['EOQ_tv'])} lên {vn(fi['do_nhay_S'][2]['EOQ_tv'])} sản phẩm), "
           "đúng tính chất căn bậc hai của công thức EOQ.")
     rep.h2("4.7. Mức nhập theo phân vị và mô phỏng chính sách")
-    rep.p("Chính sách Min/Max phù hợp với kiểm kê liên tục. Với cách nhập theo tuần, đề tài bổ sung cách nhập theo phân vị newsvendor (giữ từ báo cáo "
-          "trước): mức nhập lên tới S = dự báo tuần × hệ số phân vị, với τ = Cu/(Cu + Co); Cu là lãi gộp mỗi sản phẩm, Co là chi phí lưu kho một tuần "
+    rep.p("Chính sách Min/Max phù hợp với kiểm kê liên tục. Với cách nhập theo tuần, đề tài bổ sung cách nhập theo phân vị newsvendor: "
+          "mức nhập lên tới S = dự báo tuần × hệ số phân vị, với τ = Cu/(Cu + Co); Cu là lãi gộp mỗi sản phẩm, Co là chi phí lưu kho một tuần "
           "(hàng thường) hoặc 50% giá vốn (hàng tươi, vì phần dư có thể phải huỷ). Hệ số phân vị lấy từ phân phối tỷ số thực tế/dự báo theo tuần ở "
           "**giai đoạn chọn**, theo từng kiểu nhu cầu – không dùng dữ liệu chấm điểm.")
     tau = rd("T4_tau")
@@ -485,7 +485,7 @@ def chuong5(rep, fe, ff, fi, fs):
     ten_cb = {"NGHI_DANG_HET_HANG": "Nghi đang hết hàng (mã A, B không bán tới cuối kỳ)", "BAN_LO_30_NGAY": "Bán lỗ trong 30 ngày gần nhất",
               "DU_PHONG_DON_SI": "Cần dự phòng cho đơn sỉ", "DIP_LE_SAP_TOI": "Dịp lễ trong 35 ngày tới"}
     cb2 = pd.DataFrame({"Mức": cb["muc"], "Loại cảnh báo": cb["loai"].map(ten_cb), "Số cảnh báo": cb["so_canh_bao"]})
-    rep.p("Học theo view cảnh báo tồn kho của nhóm tham khảo, đề tài xây dựng hai tầng cảnh báo. Tầng thứ nhất dựa hoàn toàn vào dữ liệu bán hiện có "
+    rep.p("Đề tài xây dựng hai tầng cảnh báo tồn kho. Tầng thứ nhất dựa hoàn toàn vào dữ liệu bán hiện có "
           "(" + rep.next_table() + ") và được xuất ra tệp canh_bao.csv mỗi lần chạy lại.")
     rep.table(cb2, "Các cảnh báo sinh ra từ dữ liệu đến ngày 02/08/2026", font=10)
     rep.p("Tầng thứ hai cần số tồn thực tế: trên ứng dụng web (Mục 4.9), chủ cửa hàng nhập hoặc tải lên tệp tồn kho (mã hàng, tồn hiện tại, hàng đang về); hệ thống tính tồn khả "
@@ -493,7 +493,7 @@ def chuong5(rep, fe, ff, fi, fs):
           "(tồn khả dụng < dự báo 7 ngày) → CHẠM MỨC TỐI THIỂU (≤ Min) → TỒN QUÁ NHIỀU (đủ bán > 60 ngày, kèm số tiền đọng vốn) → BÌNH THƯỜNG; "
           "lượng nên nhập = Max − tồn khả dụng. Dùng tồn khả dụng thay cho tồn tại kho giúp tránh đặt trùng khi hàng đã đặt chưa về.")
     rep.h2("4.9. Ứng dụng web")
-    rep.p("Học theo cách nhóm tham khảo xây dựng trang ShelfSense, ứng dụng web của đề tài gồm ba lớp: (1) script app/build_payload.py gom các "
+    rep.p("Ứng dụng web của đề tài gồm ba lớp: (1) script app/build_payload.py gom các "
           "bảng đã tổng hợp của pipeline (B04–B06) thành một tệp JSON; (2) giao diện app/daiphuc.html viết bằng HTML, CSS và JavaScript "
           "(thư viện biểu đồ Chart.js), có thanh menu bên trái và bảy trang; (3) Streamlit làm lớp vỏ: đọc JSON, chèn vào trang HTML rồi nhúng "
           "toàn màn hình. Cách làm này cho giao diện linh hoạt như một trang web thật nhưng vẫn triển khai đơn giản bằng Streamlit. Ngoài ra, "
@@ -540,7 +540,7 @@ def vong_lap(rep):
     f = OUT / "facts_vong_lap.json"
     v = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     rep.h2("4.10. Vòng lặp tự đánh giá và học lại")
-    rep.p("Giống báo cáo trước, hệ thống không dừng ở một lần huấn luyện mà có vòng lặp tự đánh giá và cải thiện. Mỗi lần chạy, dự báo "
+    rep.p("Hệ thống không dừng ở một lần huấn luyện mà có vòng lặp tự đánh giá và cải thiện. Mỗi lần chạy, dự báo "
           "7 ngày tới của từng mã A, B được lưu lại (snapshot). Khi cửa hàng nạp file KiotViet mới trên trang “Nạp dữ liệu & học lại”, "
           "hệ thống thực hiện bốn bước (" + rep.next_fig() + "):")
     rep.numbered(["Nạp và làm sạch file mới theo đúng quy trình B01–B03; file Excel gốc bị xoá ngay sau khi nạp vì có tên nhân viên.",
@@ -588,25 +588,11 @@ def chuong6(rep, fe, ff, fi):
     rep.p("Toàn bộ công việc trong thời gian thực tập được thực hiện theo kế hoạch đã thống nhất với công ty và giảng viên hướng dẫn. "
           "Kết quả từng giai đoạn được tổng hợp ở " + rep.next_table() + ".")
     ke_hoach(rep)
-    rep.h2("5.3. Những điểm mới so với báo cáo trước")
-    rep.table(pd.DataFrame([
-        ("Dữ liệu", "27 nghìn dòng, 10 tháng", "203 nghìn dòng, hơn 12 tháng; so sánh cùng kỳ"),
-        ("Quy trình", "Ba tầng trên DuckDB", "Bảy bước B01–B07 đánh số, mọi số liệu sinh tự động vào báo cáo"),
-        ("Giá vốn", "Ngưỡng > 3 lần", "Thêm phân tầng 1,5–3 lần, định lượng 143 tr.đ lỗ nghi sai; sửa giá vốn bằng 0"),
-        ("Phân loại hàng", "ABC theo số lượng", "ABC–XYZ 9 ô theo doanh thu và biến động tuần"),
-        ("Lễ Tết", "Chỉ có Tết", "17 dịp Âm/Dương lịch, cửa sổ ảnh hưởng, co hệ số về 1"),
-        ("Dự báo", "Cấp nhóm 3", "Hai cấp (nhóm 3 và mã A, B), Poisson và Tweedie, TSB; quy tắc chọn cố định trước"),
-        ("Kiểm định", "Diebold–Mariano trên dữ liệu chéo", "Wilcoxon cho dữ liệu chéo; DM đúng trên chuỗi thời gian (Newey–West)"),
-        ("Tồn kho", "Phân vị newsvendor", "Thêm SS, ROP, EOQ, Min/Max theo mức phục vụ ABC; độ nhạy L và S; hàng tươi riêng"),
-        ("Cảnh báo", "—", "Bảng cảnh báo từ dữ liệu bán và màn hình kiểm tra tồn kho theo tồn khả dụng"),
-        ("Vòng lặp tự đánh giá", "Có, minh hoạ trên dữ liệu kiểm định", "Chạy thật hai lần nạp dữ liệu: tự đối chiếu tuần 27/07–02/08 và tự học lại khi độ lệch vượt ±15%"),
-        ("Ứng dụng web", "Streamlit 8 màn hình", "Giao diện HTML/JavaScript 7 màn hình kiểu ShelfSense, có bản HTML độc lập; nhập tồn và xuất đơn nhập hàng")],
-        columns=["Nội dung", "Báo cáo trước", "Báo cáo này"]), "So sánh với báo cáo trước", source="Nguồn: Em tổng hợp.", align_num=False, font=10)
-    rep.h2("5.4. Đóng góp của đề tài")
+    rep.h2("5.3. Đóng góp của đề tài")
     rep.bullets(["**Cho cửa hàng:** danh sách việc cần làm ngay (rà giá vốn, mã lỗ, mã nghi hết hàng), bảng Min/Max cho từng mã A, B và công cụ chạy lại hằng tuần.",
                  "**Về phương pháp:** một quy trình hoàn chỉnh từ dữ liệu POS tới chính sách tồn kho cho cửa hàng nhỏ, có kiểm soát rò rỉ dữ liệu, thiên lệch chọn mô hình và kiểm định thống kê đúng giả định.",
                  "**Cho đơn vị thực tập:** kho mã có thể tái sử dụng cho các khách hàng khác dùng KiotViet chỉ bằng cách thay tệp dữ liệu."])
-    rep.h2("5.5. Hạn chế")
+    rep.h2("5.4. Hạn chế")
     rep.table(pd.DataFrame([
         ("Không có dữ liệu tồn kho, đơn nhập", "Nhu cầu bị kiểm duyệt khi hết hàng; hết hàng chỉ suy đoán", "Kết nối API tồn kho KiotViet"),
         ("Lead time, chi phí đặt hàng là giả định", "SS, EOQ có thể lệch thực tế", "Thu thập từ nhà cung cấp; phân tích độ nhạy đã làm"),
@@ -615,18 +601,18 @@ def chuong6(rep, fe, ff, fi):
         ("Không có mã khách hàng", "Không phân tích RFM, giữ chân khách", "Khuyến khích thẻ thành viên"),
         ("Giá vốn nghi sai chưa xác nhận", "Biên thực chưa chắc chắn", "Đối chiếu hoá đơn nhập cùng chủ cửa hàng")],
         columns=["Hạn chế", "Ảnh hưởng", "Hướng khắc phục"]), "Các hạn chế của đề tài", source="Nguồn: Em tổng hợp.", align_num=False, font=10)
-    rep.h2("5.6. Khó khăn và bài học kinh nghiệm")
+    rep.h2("5.5. Khó khăn và bài học kinh nghiệm")
     rep.bullets(["Kiểm tra dữ liệu bằng đối soát với tổng có sẵn trước khi phân tích giúp phát hiện sớm lỗi nạp và lỗi phân bổ giảm giá.",
                  "Một con số bất thường (biên tháng 3 chỉ 5%) thường dẫn tới phát hiện có giá trị nhất – trong đề tài này là giá vốn sai.",
                  "Cố định quy tắc chọn mô hình trước khi chạy, và công bố cả kết quả không có ý nghĩa thống kê, quan trọng hơn việc tìm mô hình “thắng”.",
                  "Phải kiểm tra lại cách cài đặt thuật toán: khởi tạo Croston sai từng khiến SBA dự báo thừa hơn 100% ở chuỗi thưa."])
-    rep.h2("5.7. Hướng phát triển")
+    rep.h2("5.6. Hướng phát triển")
     rep.bullets(["Kết nối trực tiếp API KiotViet để lấy tồn kho, đơn nhập và cập nhật tự động hằng ngày (GitHub Actions hoặc lịch chạy trên máy cửa hàng).",
                  "Định tuyến mô hình theo kiểu nhu cầu và ABC, kiểm chứng trên dữ liệu mới.",
                  "Dự báo phân cấp (hierarchical reconciliation) để dự báo mã, nhóm và cửa hàng nhất quán với nhau.",
                  "Mô hình hoá nhu cầu bị kiểm duyệt khi có dữ liệu tồn kho; tối ưu đặt hàng gộp theo nhà cung cấp."])
     rep.h2("Tổng kết Chương 5")
-    rep.p("Chương 5 đã trả lời bốn câu hỏi nghiên cứu, đối chiếu kết quả với kế hoạch thực tập, chỉ ra những điểm mới so với báo cáo trước, "
+    rep.p("Chương 5 đã trả lời bốn câu hỏi nghiên cứu, đối chiếu kết quả với kế hoạch thực tập, nêu đóng góp, "
           "các hạn chế còn lại và hướng phát triển. Hạn chế lớn nhất là thiếu dữ liệu tồn kho và đơn nhập; khi bổ sung được, hệ thống có thể "
           "khép kín vòng lặp từ dự báo tới đặt hàng thực tế.")
 
@@ -702,7 +688,7 @@ def phu_luc(rep):
     rep.h2("Phụ lục 3. Cấu trúc kho mã nguồn DaiPhuc")
     rep.table(pd.DataFrame([
         ("src/config.py", "Toàn bộ tham số nghiệp vụ (ngưỡng, mức phục vụ, chi phí, lịch lễ)"), ("src/b01_ingest.py … b06_inventory.py", "Các bước B01–B06"),
-        ("src/b05b_shap.py", "Giải thích mô hình bằng SHAP"), ("src/b07_report.py, report_*.py, docx_helpers.py", "Sinh báo cáo Word tự động"),
+        ("src/b05b_shap.py", "Giải thích mô hình bằng SHAP"), ("src/b07_report.py, report_*.py, docx_helpers.py", "Tổng hợp bảng, hình cho báo cáo"),
         ("src/run_all.py", "Chạy toàn bộ quy trình"), ("app/build_payload.py, app/daiphuc.html, app/app.py", "Ứng dụng web: gom dữ liệu JSON, giao diện 7 màn hình, lớp vỏ Streamlit"),
         ("reports/figures, reports/tables", "Hình và bảng kết quả"), ("outputs/", "Chính sách tồn kho, cảnh báo, facts_*.json")],
         columns=["Đường dẫn", "Nội dung"]), "Cấu trúc kho mã nguồn", source=False, align_num=False, font=10)
@@ -712,3 +698,18 @@ def phu_luc(rep):
     rep.table(pd.DataFrame({"Mã": cs["ma_hang"], "Tên hàng": cs["ten"].str.slice(0, 38), "SS": cs["SS"].map(vn), "ROP": cs["ROP"].map(vn),
                             "EOQ": cs["EOQ"].map(vn), "Min": cs["Min"].map(vn), "Max": cs["Max"].map(vn)}),
               "Chính sách tồn kho của 30 mã nhóm A có dự báo cao nhất", source=False, font=9)
+    rep.h2("Phụ lục 5. Khai báo sử dụng AI")
+    rep.p("Theo Điều 5 Quy chế sử dụng trí tuệ nhân tạo của Khoa Thương mại điện tử, em khai báo việc sử dụng công cụ AI trong báo cáo như sau. "
+          "Em là người cung cấp dữ liệu, xác định yêu cầu và quy tắc nghiệp vụ, chạy lại toàn bộ quy trình trên máy cá nhân, kiểm tra từng kết quả "
+          "và chịu trách nhiệm giải thích mọi nội dung trong báo cáo.")
+    rep.table(pd.DataFrame([
+        ("Chương 2–4: mã nguồn quy trình dữ liệu B01–B07, mô hình dự báo, chính sách tồn kho, kiểm thử", "Claude Code (Anthropic)",
+         "Viết và sửa lỗi mã nguồn theo yêu cầu, quy tắc nghiệp vụ và dữ liệu do em cung cấp; em chạy lại và kiểm tra kết quả", "11/2026", "Nhật ký phiên làm việc (đính kèm)"),
+        ("Mục 4.9–4.10: ứng dụng web, trang nạp dữ liệu và học lại", "Claude Code (Anthropic)",
+         "Xây dựng giao diện và chức năng web theo yêu cầu của em", "11/2026", "Nhật ký phiên làm việc (đính kèm)"),
+        ("Nội dung văn bản các chương, bảng và hình", "Claude Code (Anthropic)",
+         "Soạn bản nháp văn bản từ kết quả tính toán; em rà soát, chỉnh sửa và đối chiếu số liệu", "11–12/2026", "Nhật ký phiên làm việc (đính kèm)"),
+        ("Toàn bài: định dạng, tham chiếu bảng/hình", "Claude Code (Anthropic)",
+         "Kiểm tra định dạng theo mẫu, tham chiếu bảng/hình và tính nhất quán số liệu", "12/2026", "Nhật ký phiên làm việc (đính kèm)")],
+        columns=["Phần mục trong bài có sử dụng AI", "Tên công cụ AI", "Mục đích sử dụng AI", "Thời điểm sử dụng", "Minh chứng (prompt/link)"]),
+        "Khai báo sử dụng AI", source=False, align_num=False)

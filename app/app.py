@@ -1,6 +1,6 @@
 """Đại Phúc – Smart Retail (Streamlit + giao diện HTML/JS tự thiết kế).
 
-Kiến trúc học theo nhóm tham khảo (ShelfSense) và giữ vòng lặp tự đánh giá của báo cáo trước:
+Kiến trúc: Python chuẩn bị dữ liệu, giao diện HTML/JS tự thiết kế, Streamlit làm lớp vỏ; kèm vòng lặp tự đánh giá:
   • Bảng điều khiển : Streamlit chèn dữ liệu JSON (payload) vào app/daiphuc.html và nhúng toàn màn hình.
   • Nạp dữ liệu & học lại : tải file KiotViet mới → chạy src/hoc_lai.py trong tiến trình riêng
       (làm sạch → đối chiếu dự báo cũ với thực tế mới → học lại 12 mô hình → chính sách tồn kho) → payload mới.

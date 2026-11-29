@@ -72,7 +72,7 @@ def cam_doan_cam_on(rep):
     rep.p("Em xin cam đoan đề tài “Phân tích bán hàng, dự báo nhu cầu và tối ưu tồn kho cho cửa hàng bán lẻ BHS Đại Phúc dựa trên dữ liệu "
           "giao dịch KiotViet” do chính em thực hiện trong thời gian thực tập tại Công ty Cổ phần Giải pháp Công nghệ Hasu, dưới sự hướng dẫn "
           "của ThS. Trần Văn Lộc. Dữ liệu do cửa hàng BHS Đại Phúc cung cấp và đồng ý cho sử dụng; thông tin cá nhân của nhân viên đã được ẩn danh. "
-          "Các số liệu, bảng và hình trong báo cáo được sinh tự động từ mã nguồn nộp kèm (kho mã DaiPhuc) và có thể tái lập.")
+          "Các số liệu, bảng và hình trong báo cáo được tính trực tiếp từ dữ liệu bằng mã nguồn nộp kèm (kho mã DaiPhuc) và có thể tái lập.")
     rep.p("Trong quá trình thực hiện, em có sử dụng công cụ trí tuệ nhân tạo (Claude Code) để hỗ trợ lập trình và rà soát số liệu theo đúng "
           "quy chế sử dụng AI của Khoa. Em đã tự chạy lại toàn bộ quy trình trên dữ liệu gốc, kiểm tra từng kết quả và chịu hoàn toàn trách "
           "nhiệm về nội dung báo cáo. Các tài liệu tham khảo được trích dẫn theo chuẩn APA.")
@@ -123,10 +123,10 @@ def mo_dau(rep, fe):
           "độc lập, dữ liệu ngắn, thưa và lẫn nhiều loại giao dịch không phải nhu cầu bán lẻ (đơn sỉ, hàng trả, hàng tặng), nên không thể áp "
           "dụng nguyên mẫu các giải pháp đó.")
     rep.p(f"Trong thời gian thực tập tại Công ty Cổ phần Giải pháp Công nghệ Hasu, em được giao phân tích dữ liệu của cửa hàng BHS Đại Phúc. "
-          f"Bộ dữ liệu mới nhất gồm {vn(t['so_dong'])} dòng hàng trong {t['so_ngay_lich']} ngày, dài hơn 12 tháng nên lần đầu tiên cho phép so sánh "
-          f"cùng kỳ và quan sát trọn một chu kỳ lễ Tết. Báo cáo trước của em được nhận xét là còn đơn giản; vì vậy đề tài được làm lại từ đầu "
-          f"với quy trình dữ liệu có kiểm soát, phân tích kinh doanh sâu hơn, bộ mô hình dự báo được kiểm định nghiêm ngặt và – điểm mới quan trọng "
-          f"nhất – chuyển dự báo thành chính sách tồn kho cụ thể (tồn kho an toàn, điểm đặt hàng, lượng đặt hàng kinh tế, cảnh báo).")
+          f"Bộ dữ liệu gồm {vn(t['so_dong'])} dòng hàng trong {t['so_ngay_lich']} ngày, dài hơn 12 tháng nên cho phép so sánh "
+          f"cùng kỳ và quan sát trọn một chu kỳ lễ Tết. Từ đó, em chọn đề tài xây dựng một hệ thống đi từ dữ liệu bán hàng tới quyết định nhập hàng: "
+          f"làm sạch dữ liệu có kiểm soát, phân tích kinh doanh, dự báo nhu cầu được kiểm định chặt chẽ và chuyển dự báo thành chính sách tồn kho "
+          f"cụ thể (tồn kho an toàn, điểm đặt hàng, lượng đặt hàng kinh tế, cảnh báo).")
     rep.h2("2. Mục tiêu nghiên cứu của đề tài")
     rep.h3("2.1. Mục tiêu chung")
     rep.p("Xây dựng hệ thống phân tích bán hàng, dự báo nhu cầu ngắn hạn và đề xuất chính sách tồn kho cho cửa hàng BHS Đại Phúc, có thể chạy lại "
@@ -209,7 +209,7 @@ def ke_hoach(rep):
         ("Tuần 5–7", "Phân tích kinh doanh (B04)", "Hình và bảng Chương 3, danh sách khuyến nghị"),
         ("Tuần 8–10", "Thực nghiệm dự báo, kiểm định trượt (B05)", "Bảng điểm 12 mô hình, kiểm định thống kê"),
         ("Tuần 11–12", "Chính sách tồn kho, mô phỏng, cảnh báo, ứng dụng (B06)", "Bảng Min/Max, cảnh báo, ứng dụng Streamlit"),
-        ("Tuần 13", "Viết báo cáo tự động (B07), trình bày với công ty", "Báo cáo, kho mã nguồn DaiPhuc")],
+        ("Tuần 13", "Viết báo cáo, trình bày kết quả với công ty", "Báo cáo, kho mã nguồn DaiPhuc")],
         columns=["Thời gian", "Nội dung công việc", "Sản phẩm"]), "Kết quả thực hiện so với kế hoạch ban đầu", source="Nguồn: Em tổng hợp.", align_num=False)
 
 
@@ -276,8 +276,8 @@ def chuong1(rep):
     rep.h3("1.4.3. Kiểm định thống kê")
     rep.p("Kiểm định Wilcoxon dấu hạng (Wilcoxon, 1945) so sánh cặp sai số của hai mô hình trên cùng các nhóm hàng – đây là dữ liệu chéo nên "
           "không cần giả định chuẩn. Kiểm định Diebold–Mariano (1995) được thiết kế cho một chuỗi thời gian chênh lệch tổn thất; vì vậy đề tài "
-          "chỉ áp dụng DM trên chuỗi ngày của tổng cửa hàng, với phương sai dài hạn ước lượng theo Newey–West – khắc phục cách dùng sai DM trên "
-          "dữ liệu chéo ở báo cáo trước.")
+          "chỉ áp dụng DM trên chuỗi ngày của tổng cửa hàng, với phương sai dài hạn ước lượng theo Newey–West. Áp dụng DM trực tiếp "
+          "trên các nhóm hàng (dữ liệu chéo) là không đúng giả định của kiểm định.")
     rep.h2("1.5. Quản trị tồn kho")
     rep.h3("1.5.1. Phân loại ABC–XYZ")
     rep.p("ABC xếp mặt hàng theo giá trị cộng dồn (A: 80% doanh thu đầu, B: 15% tiếp theo, C: 5% còn lại), dựa trên nguyên lý Pareto. XYZ xếp theo "

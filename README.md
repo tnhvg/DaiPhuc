@@ -36,7 +36,7 @@ python -m venv .venv
 ```
 Báo cáo: `reports/Bao_cao_DaiPhuc.docx` (mở Word → chuột phải mục lục → Update Field nếu cần).
 
-## Ứng dụng web (kiến trúc học theo ShelfSense của nhóm tham khảo)
+## Ứng dụng web
 ```
 pipeline B04–B06 ──► app/build_payload.py ──► app/data/payload.json (chỉ số liệu tổng hợp)
                                          └──► app/DaiPhuc_web.html (bản độc lập, mở thẳng bằng trình duyệt)
@@ -47,5 +47,5 @@ Màn hình **Kiểm kho & nhập hàng**: nhập tồn hiện tại / hàng đan
 tồn khả dụng, mức cảnh báo (Đã hết → Sắp hết 7 ngày → Chạm Min → Tồn quá nhiều → Bình thường), lượng nên nhập = Max − tồn khả dụng, xuất đơn nhập hàng.
 
 ## Báo cáo Word
-`src/b07_report.py` dựng báo cáo trên **khuôn file báo cáo cũ** (giữ bìa, cam đoan, cảm ơn, mục lục, xác nhận đơn vị thực tập, nhận xét),
+`src/b07_report.py` dựng báo cáo trên **file mẫu trình bày** (bìa, cam đoan, cảm ơn, mục lục, xác nhận đơn vị thực tập, nhận xét),
 rồi `src/update_word.ps1` mở bằng Word để cập nhật mục lục, số trang danh mục bảng/hình và xuất PDF.

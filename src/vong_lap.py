@@ -1,4 +1,4 @@
-"""Vòng lặp tự đánh giá và học lại (giữ ý tưởng "snapshot" của báo cáo trước).
+"""Vòng lặp tự đánh giá và học lại (lưu "snapshot" dự báo rồi đối chiếu với thực tế).
 
 Mỗi lần chạy, dự báo 7 ngày tới của từng mã A, B được lưu trong payload (snapshot). Khi nạp dữ liệu mới:
   1) đối chiếu snapshot với số bán thực tế của đúng những ngày đó → WAPE ngày, WAPE tuần, độ lệch;

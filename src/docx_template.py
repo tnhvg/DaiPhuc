@@ -1,4 +1,4 @@
-"""Dựng báo cáo trên KHUÔN của file báo cáo cũ (giữ bìa, cam đoan, cảm ơn, mục lục, xác nhận, nhận xét).
+"""Dựng báo cáo trên file mẫu trình bày (giữ bìa, cam đoan, cảm ơn, mục lục, xác nhận, nhận xét).
 
 Quy cách lấy từ file cũ:
   * Normal: Times New Roman 13, giãn dòng 1,5, cách sau 6pt; đoạn thân thụt đầu dòng 1 cm, căn đều.
