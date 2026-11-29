@@ -41,12 +41,18 @@ def du_bao_tuong_lai(level, model, so_ngay=7):
         out[k] = v.reshape(-1)
     tr = Fm[(Fm["goc"] + pd.to_timedelta(Fm["h"], unit="D")) <= o]
     te = Fm[Fm["goc"] == o]
-    m = F5.train_lgbm(tr, "poisson")
-    p = te[["ngay", "id"]].copy(); p["LGBM_Poisson"] = m.predict(te[F5.FEATS])
+    # huấn luyện đúng hàm mất mát của mô hình đã chọn (tổ hợp dùng LightGBM Poisson như trong kiểm định)
+    p = te[["ngay", "id"]].copy()
+    for obj, ten in (("poisson", "LGBM_Poisson"), ("tweedie", "LGBM_Tweedie")):
+        if model == ten or (model.startswith("TH_") and ten == "LGBM_Poisson"):
+            p[ten] = F5.train_lgbm(tr, obj).predict(te[F5.FEATS])
     out = out.merge(p, on=["ngay", "id"], how="left")
-    out["TH_LGBM_SBA"] = (out["LGBM_Poisson"] + out["SBA"]) / 2
-    out["TH_LGBM_SES_SBA"] = (out["LGBM_Poisson"] + out["SES"] + out["SBA"]) / 3
-    out["du_bao"] = out[model] if model in out else out["LGBM_Poisson"]
+    if "LGBM_Poisson" in out:
+        out["TH_LGBM_SBA"] = (out["LGBM_Poisson"] + out["SBA"]) / 2
+        out["TH_LGBM_SES_SBA"] = (out["LGBM_Poisson"] + out["SES"] + out["SBA"]) / 3
+    if model not in out:
+        raise KeyError(f"Không tạo được dự báo tương lai cho mô hình {model}")
+    out["du_bao"] = out[model]
     return out
 
 
@@ -75,14 +81,17 @@ def main():
     sig = e.groupby("id")["err"].std(ddof=1).rename("sigma_ngay")
     ew = bt.dropna(subset=["y"]).groupby(["id", "goc"]).agg(y=("y", "sum"), f=(model, "sum"))
     sig_w = (ew.y - ew.f).groupby("id").std(ddof=1).rename("sigma_tuan")
+    # σ dùng cho MÔ PHỎNG chỉ lấy từ giai đoạn chọn (4 tuần), để không nhìn trước 8 tuần chấm điểm
+    sig_chon = e[e.giai_doan == "chon"].groupby("id")["err"].std(ddof=1).rename("sigma_chon")
 
     # ---------- 3) chính sách ABC ----------
-    cs = pd.concat([d7, sig, sig_w], axis=1).join(abc[["ten", "abc", "xyz", "nhom", "nhom3"]]).join(gia).join(tuoi)
+    cs = pd.concat([d7, sig, sig_w, sig_chon], axis=1).join(abc[["ten", "abc", "xyz", "nhom", "nhom3"]]).join(gia).join(tuoi)
     cs["hang_tuoi"] = cs["hang_tuoi"].fillna(False)
     cs["d"] = cs["du_bao_7_ngay"] / 7
     ty_le_mo = fe["tong_quan"]["so_ngay_mo"] / fe["tong_quan"]["so_ngay_lich"]
     cs["D_nam"] = cs["d"] * 365 * ty_le_mo
     cs["sigma_ngay"] = cs["sigma_ngay"].fillna(cs["d"] * 0.5)
+    cs["sigma_chon"] = cs["sigma_chon"].fillna(cs["sigma_ngay"])
     cs["muc_phuc_vu"] = cs["abc"].map(C.MUC_PHUC_VU)
     cs["Z"] = stats.norm.ppf(cs["muc_phuc_vu"])
     cs["L"] = C.LEAD_TIME_MAC_DINH
@@ -138,10 +147,10 @@ def main():
     # ---------- 5) mô phỏng 8 tuần chấm điểm ----------
     c = bt[bt.giai_doan == "cham"].copy()
     wk = c.groupby(["id", "goc"]).agg(y=("y", lambda s: s.fillna(0).sum()), f_mh=(model, "sum"), f_ma=("MA28", "sum")).reset_index()
-    wk = wk.merge(cs[["sigma_ngay", "Z", "he_so_phan_vi", "gia_ban", "gia_von", "hang_tuoi"]], left_on="id", right_index=True, how="inner")
+    wk = wk.merge(cs[["sigma_chon", "Z", "he_so_phan_vi", "gia_ban", "gia_von", "hang_tuoi"]], left_on="id", right_index=True, how="inner")
     wk["S_nham"] = np.ceil(wk["f_ma"])
     wk["S_mh"] = np.ceil(wk["f_mh"])
-    wk["S_ss"] = np.ceil(wk["f_mh"] + wk["Z"] * wk["sigma_ngay"] * np.sqrt(7))
+    wk["S_ss"] = np.ceil(wk["f_mh"] + wk["Z"] * wk["sigma_chon"] * np.sqrt(7))
     wk["S_pv"] = np.ceil(wk["f_mh"] * wk["he_so_phan_vi"])
     # đề xuất: hàng thường giữ SS theo ABC; hàng tươi nhập theo phân vị τ (không giữ dự trữ vượt hạn dùng)
     wk["S_kh"] = np.where(wk["hang_tuoi"], wk["S_pv"], wk["S_ss"])
@@ -192,6 +201,7 @@ def main():
     ban_lo = m30[(m30.ln < 0) & (m30.dt > 200_000)]
     si = pd.read_csv(C.DIR_TAB / "T3_mua_si.csv", dtype={"ma_hang": str}).set_index("ma_hang")
     si_tx = si[si.muc == "Thường xuyên"]
+    so_thang_si = fe["mua_si"]["so_thang"]
     lich = pd.read_parquet(C.DIR_STG / "lich_le.parquet")
     hs = pd.read_csv(C.DIR_TAB / "T3_he_so_le.csv")
     o = stg.ngay.max()
@@ -207,11 +217,12 @@ def main():
                      "goi_y": "Đối chiếu giá vốn với hoá đơn nhập; điều chỉnh giá bán nếu giá nhập đã tăng"})
     for ma, r in si_tx.iterrows():
         rows.append({"muc": "3-TB", "loai": "DU_PHONG_DON_SI", "ma_hang": ma, "ten": r["ten"], "abc": abc.loc[ma, "abc"] if ma in abc.index else "",
-                     "chi_tiet": f"Có đơn sỉ ở {int(r.so_thang)}/13 tháng, trung vị {vn_number(r.sl_tv,0)} sp/lần",
+                     "chi_tiet": f"Có đơn sỉ ở {int(r.so_thang)}/{so_thang_si} tháng, trung vị {vn_number(r.sl_tv,0)} sp/lần",
                      "goi_y": f"Giữ thêm {int(r.du_phong)} sp ngoài mức Max bán lẻ"})
     for r in sap.itertuples():
         rows.append({"muc": "3-TB", "loai": "DIP_LE_SAP_TOI", "ma_hang": "", "ten": r.ten_dip, "abc": "",
-                     "chi_tiet": f"{r.ngay_le:%d/%m/%Y}; hệ số số lượng lịch sử {vn_number(r.he_so_sl,2) if pd.notna(r.he_so_sl) else 'chưa có'}",
+                     "chi_tiet": f"{r.ngay_le:%d/%m/%Y}; hệ số số lượng lịch sử {vn_number(r.he_so_sl,2) if pd.notna(r.he_so_sl) else 'chưa có'}"
+                                  + (f", sau khi co về 1: {vn_number(r.he_so_sl_co,2)}" if pd.notna(r.he_so_sl) else ""),
                      "goi_y": "Điều chỉnh dự báo theo hệ số đã co về 1" if pd.notna(r.he_so_sl) else "Chưa có lịch sử – theo dõi"})
     cb = pd.DataFrame(rows)
     cb.to_csv(C.DIR_OUT / "canh_bao.csv", index=False, encoding="utf-8-sig")

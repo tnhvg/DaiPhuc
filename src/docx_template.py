@@ -223,13 +223,13 @@ class TemplateReport:
         self._put(p)
 
     def note(self, text):
-        p = self._p(keep_next=True, keep_lines=True, before=80, after=0, jc="both")
+        p = self._p(keep_next=True, keep_lines=True, after=0, jc="both")
         self._rich(p, text)
         self._put(p)
 
     def source(self, text=None, whole_italic=False):
         text = text or "Nguồn: Em tính toán từ dữ liệu bán hàng KiotViet của cửa hàng BHS Đại Phúc (07/2025 – 08/2026)."
-        p = self._p(keep_lines=True, before=80, after=200, jc="both")
+        p = self._p(keep_lines=True, jc="both")
         if whole_italic:
             self._run(p, text, italic=True)
         else:
@@ -248,10 +248,10 @@ class TemplateReport:
         return name
 
     # ---------- bảng ----------
-    def table(self, df: pd.DataFrame, title, widths=None, font=None, source=True, note=None, align_num=True, header_fill=None):
+    def table(self, df: pd.DataFrame, title, widths=None, font=None, source=True, note=None, align_num=True, header_fill=None, co_chu_toi_da=13):
         self.n_bang += 1
-        cap = f"Bảng {self.chuong}.{self.n_bang}. {title}" if self.chuong else f"Bảng PL {self.n_bang}. {title}"
-        c = self._p(keep_next=True, before=120)
+        cap = f"Bảng {self.chuong}-{self.n_bang}. {title}" if self.chuong else f"Bảng PL {self.n_bang}. {title}"
+        c = self._p(keep_next=True)
         self._run(c, cap, bold=True)
         self._put(c)
         self.ds_bang.append((cap, self._bookmark(c)))
@@ -265,7 +265,7 @@ class TemplateReport:
             ls = sorted(len(s) for s in col[1:]) or [len(col[0])]
             p90.append(ls[int(len(ls) * 0.9) - 1 if len(ls) > 1 else 0])
         PAD = 260
-        for font in (13, 12, 11, 10, 9):
+        for font in [f for f in (13, 12, 11, 10, 9) if f <= co_chu_toi_da]:
             cw = font * 12.5  # bề rộng một ký tự Times New Roman (twip), dư cho chữ hoa đậm và dấu tiếng Việt
             mn = [lw * cw + PAD for lw in longest_word]
             de = [max(m, min(p, 45) * cw + PAD) for m, p in zip(mn, p90)]
@@ -293,7 +293,9 @@ class TemplateReport:
         for w in ws:
             _sub(g, "w:gridCol", **{"w:w": w})
 
-        def row(vals, header=False):
+        n_dong = len(df) + 1
+
+        def row(vals, header=False, cuoi=False):
             tr = _sub(tbl, "w:tr")
             trp = _sub(tr, "w:trPr"); _sub(trp, "w:cantSplit")
             if header:
@@ -305,14 +307,14 @@ class TemplateReport:
                     _sub(tcp, "w:vAlign", **{"w:val": "center"})
                 s = "" if (v is None or (isinstance(v, float) and pd.isna(v))) else str(v)
                 is_num = align_num and not header and bool(re.fullmatch(r"[-–+]?[\d.,]+%?( tr)?|–", s.strip()))
-                p = self._p(keep_next=header, keep_lines=True, after=0, line=276,
+                p = self._p(keep_next=(header or (not cuoi and n_dong <= 40)), keep_lines=True, after=0, line=276,
                             jc="center" if header else ("right" if is_num else None))
                 bold = header or (s.startswith("**") and s.endswith("**"))
                 self._run(p, s.strip("*"), bold=bold, size=font if font != 13 else None)
                 tc.append(p)
         row(list(df.columns), header=True)
-        for _, r in df.iterrows():
-            row(list(r))
+        for i, (_, r) in enumerate(df.iterrows()):
+            row(list(r), cuoi=(i == len(df) - 1))
         self._put(tbl)
         if note:
             self.note("Ghi chú: " + note)
@@ -339,11 +341,11 @@ class TemplateReport:
         self.ds_hinh.append((cap, self._bookmark(c)))
         if source:
             self.source(source if isinstance(source, str) else
-                        "Nguồn: Em tính toán từ dữ liệu bán hàng KiotViet của cửa hàng BHS Đại Phúc (07/2025 – 08/2026).", whole_italic=True)
+                        "Nguồn: Em tính toán từ dữ liệu bán hàng KiotViet của cửa hàng BHS Đại Phúc (07/2025 – 08/2026).")
         return f"Hình {self.chuong}.{self.n_hinh}"
 
     def next_table(self):
-        return f"Bảng {self.chuong}.{self.n_bang + 1}"
+        return f"Bảng {self.chuong}-{self.n_bang + 1}"
 
     def next_fig(self):
         return f"Hình {self.chuong}.{self.n_hinh + 1}"

@@ -276,14 +276,19 @@ def kiem_dinh(R, chon, so_sanh, level):
     w = c.groupby(["id", "goc"]).agg(y=("y", "sum"), a=(chon, "sum"), b=(so_sanh, "sum"))
     s = w.assign(ea=(w.a - w.y).abs(), eb=(w.b - w.y).abs()).groupby("id")[["ea", "eb", "y"]].sum()
     s = s[s.y > 0]
-    wil = stats.wilcoxon(s["ea"], s["eb"], alternative="less")
+    if chon == so_sanh:
+        return {"so_chuoi": int(len(s)), "ty_le_chuoi_tot_hon": 0.0, "wilcoxon_p": float("nan"), "dm_stat": float("nan"),
+                "dm_p": float("nan"), "so_ngay_dm": 0}
+    wil = stats.wilcoxon(s["ea"], s["eb"], alternative="two-sided")
     # DM theo ngày ở cấp tổng (|e| loss), độ trễ HAC = 6
     t = c.groupby("ngay").agg(y=("y", "sum"), a=(chon, "sum"), b=(so_sanh, "sum"))
     dlt = (t.a - t.y).abs() - (t.b - t.y).abs()
     T = len(dlt); dbar = dlt.mean(); L = 6
     g = [np.sum((dlt - dbar).values[k:] * (dlt - dbar).values[:T - k]) / T for k in range(L + 1)]
     lrv = g[0] + 2 * sum((1 - k / (L + 1)) * g[k] for k in range(1, L + 1))
-    dm = dbar / np.sqrt(lrv / T); p_dm = stats.t.cdf(dm, df=T - 1)
+    dm = dbar / np.sqrt(lrv / T)
+    dm *= np.sqrt((T + 1 - 2 * L + L * (L - 1) / T) / T)  # hiệu chỉnh mẫu nhỏ Harvey–Leybourne–Newbold (1997), h = L
+    p_dm = 2 * stats.t.sf(abs(dm), df=T - 1)  # kiểm định hai phía
     return {"so_chuoi": int(len(s)), "ty_le_chuoi_tot_hon": float((s.ea < s.eb).mean()), "wilcoxon_p": float(wil.pvalue),
             "dm_stat": float(dm), "dm_p": float(p_dm), "so_ngay_dm": int(T)}
 

@@ -26,7 +26,7 @@ def rd(name, **kw):
     return pd.read_csv(f, **kw)
 
 
-def recs(df, nd=4):
+def recs(df, nd=6):
     df = df.copy()
     for c in df.columns:
         if pd.api.types.is_float_dtype(df[c]):
@@ -138,7 +138,9 @@ def main(out=None, lich_su=None, standalone=True):
     sku = pd.read_parquet(STG / "mart_ngay_ma_hang.parquet")
     sku = sku[sku.ma_hang.isin(cs.ma_hang)]
     sku["tuan"] = sku["ngay"].dt.to_period("W-SUN").dt.start_time
-    tuan_cuoi = sorted(sku["tuan"].unique())[-9:-1]
+    # 8 tuần gần nhất; bỏ tuần cuối nếu chưa đủ 7 ngày (dữ liệu không kết thúc vào Chủ nhật)
+    tuans = sorted(sku["tuan"].unique())
+    tuan_cuoi = tuans[-8:] if sku["ngay"].max().day_of_week == 6 else tuans[-9:-1]
     w = sku[sku.tuan.isin(tuan_cuoi)].groupby(["ma_hang", "tuan"])["sl"].sum().unstack(fill_value=0)
     dim = pd.read_parquet(STG / "dim_ma_hang.parquet").set_index("ma_hang")
     cs["nganh"] = cs["ma_hang"].map(dim["nganh"])

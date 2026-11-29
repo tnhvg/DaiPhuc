@@ -1,4 +1,4 @@
-param([string]$p = "")
+﻿param([string]$p = "")
 # Mở báo cáo bằng Word: cập nhật mục lục và số trang trong danh mục bảng/hình (PAGEREF), lưu, rồi xuất PDF.
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $p) { $p = Join-Path (Split-Path -Parent $PSScriptRoot) "reports\Bao_cao_DaiPhuc.docx" }

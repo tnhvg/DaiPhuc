@@ -14,13 +14,13 @@
 1-KHẨN,NGHI_DANG_HET_HANG,13000987,Khô mực xé sợi 50g (Gói),A,Không bán 83 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 21% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
 1-KHẨN,NGHI_DANG_HET_HANG,13000980,Bánh da trứng cuộn kem tươi chà bông 84g (Gói),A,Không bán 29 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 35% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 3
 1-KHẨN,NGHI_DANG_HET_HANG,13001143,BÁNH GATO (4 HỘP/ THÙNG) (Gói),A,Không bán 74 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 25% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
-1-KHẨN,NGHI_DANG_HET_HANG,11000148,Ca phe Highlands RTD Iced with milk 235ml (Lon),A,Không bán 26 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 44% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 5
+1-KHẨN,NGHI_DANG_HET_HANG,11000148,Ca phe Highlands RTD Iced with milk 235ml (Lon),A,Không bán 26 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 44% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 6
 1-KHẨN,NGHI_DANG_HET_HANG,23000037,Thuốc lá Marlboro trắng (Bao),A,Không bán 74 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 16% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
 1-KHẨN,NGHI_DANG_HET_HANG,14000427,Snack Lays Stax Khoai Tay Nuong vi Muc Sot Cay 100G 1X16 (Ống),A,Không bán 89 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 17% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
 1-KHẨN,NGHI_DANG_HET_HANG,11000346,Tea+ Trà Ô Long Chai nhựa 450x24 Lốc 6 (Chai),A,Không bán 60 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 36% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 4
 1-KHẨN,NGHI_DANG_HET_HANG,09000783,Cháo Tươi Gà Cà Rốt 270gr*30 (Cái),A,Không bán 77 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 16% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 3
 1-KHẨN,NGHI_DANG_HET_HANG,13000967,Ngô bò 200g (Gói),B,Không bán 80 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 18% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
-1-KHẨN,NGHI_DANG_HET_HANG,23000030,Thuốc lá Ngựa trắng (Bao),A,Không bán 9 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 56% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 19
+1-KHẨN,NGHI_DANG_HET_HANG,23000030,Thuốc lá Ngựa trắng (Bao),A,Không bán 9 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 56% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 20
 1-KHẨN,NGHI_DANG_HET_HANG,10000226,Nước tương CHIN-SU Tỏi ớt 24 chai x 330ml (Chai),A,Không bán 53 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 32% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 4
 1-KHẨN,NGHI_DANG_HET_HANG,14000460,Snack sò hành (Gói),B,Không bán 128 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 15% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
 1-KHẨN,NGHI_DANG_HET_HANG,10000122,Muối hạt Hanufood 950g (Gói),A,Không bán 32 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 30% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 12
@@ -45,7 +45,7 @@
 1-KHẨN,NGHI_DANG_HET_HANG,13000848,Kẹo Ngậm MT Peach Disp 12x12x17.5g (Hộp),B,Không bán 40 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 18% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 3
 1-KHẨN,NGHI_DANG_HET_HANG,13000977,Chân gà ủ muối hoa tiêu rút xương (Cái),B,Không bán 49 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 18% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 3
 1-KHẨN,NGHI_DANG_HET_HANG,19000629,Bút xóa nước 12ml (Chiếc),B,Không bán 36 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 21% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 2
-1-KHẨN,NGHI_DANG_HET_HANG,09000696,Trứng gà ăn liền Devi túi 10 quả - vị Thường (Quả),A,Không bán 17 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 37% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 14
+1-KHẨN,NGHI_DANG_HET_HANG,09000696,Trứng gà ăn liền Devi túi 10 quả - vị Thường (Quả),A,Không bán 17 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 37% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 13
 1-KHẨN,NGHI_DANG_HET_HANG,11000667,Trà đào tự nhiên TH Truetea 350mlx24 (Chai),B,Không bán 33 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 21% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 10
 1-KHẨN,NGHI_DANG_HET_HANG,09001406,Mì dinh dưỡng khoai tây Omachi Sườn hầm ngũ quả 24ly x 70gr (Ly),B,Không bán 49 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 21% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 4
 1-KHẨN,NGHI_DANG_HET_HANG,09000130,Mì trộn tương đen Koreno Chajang 78g (Gói),B,Không bán 30 ngày mở cửa liên tiếp tới cuối kỳ (bình thường bán 25% số ngày),Kiểm kho; nếu hết thì nhập ngay tối thiểu ROP = 3
@@ -127,5 +127,5 @@
 3-TB,DU_PHONG_DON_SI,13000740,Kẹo dẻo Boom DÂY Dâu 25G_6Y21/120 Gói (Gói),B,"Có đơn sỉ ở 7/13 tháng, trung vị 3 sp/lần",Giữ thêm 3 sp ngoài mức Max bán lẻ
 3-TB,DU_PHONG_DON_SI,13000357,BánhGạoAn-Tảo 14P_Mới_10Y21/20-Gói (Gói),A,"Có đơn sỉ ở 7/13 tháng, trung vị 6 sp/lần",Giữ thêm 6 sp ngoài mức Max bán lẻ
 3-TB,DU_PHONG_DON_SI,11000301,Nước trà xanh C2 hương chanh 455ml/24 (Chai),A,"Có đơn sỉ ở 7/13 tháng, trung vị 48 sp/lần",Giữ thêm 48 sp ngoài mức Max bán lẻ
-3-TB,DIP_LE_SAP_TOI,,Vu Lan / Rằm tháng 7,,"27/08/2026; hệ số số lượng lịch sử 0,79",Điều chỉnh dự báo theo hệ số đã co về 1
-3-TB,DIP_LE_SAP_TOI,,Quốc khánh 2/9,,"02/09/2026; hệ số số lượng lịch sử 0,91",Điều chỉnh dự báo theo hệ số đã co về 1
+3-TB,DIP_LE_SAP_TOI,,Vu Lan / Rằm tháng 7,,"27/08/2026; hệ số số lượng lịch sử 0,79, sau khi co về 1: 0,89",Điều chỉnh dự báo theo hệ số đã co về 1
+3-TB,DIP_LE_SAP_TOI,,Quốc khánh 2/9,,"02/09/2026; hệ số số lượng lịch sử 0,91, sau khi co về 1: 0,95",Điều chỉnh dự báo theo hệ số đã co về 1

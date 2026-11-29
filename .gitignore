@@ -16,6 +16,11 @@ data/processed/
 !app/data/payload.json
 .claude/
 secrets.toml
+.env
+*.pem
+*.key
+*.parquet
+*.xls
 .streamlit/secrets.toml
 
 # File tạm Word

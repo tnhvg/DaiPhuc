@@ -186,7 +186,7 @@ textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px
   </div></div>
   <div class="sub-page" id="an-abc"><div class="grid g2">
    <div class="card"><h3>Ma trận ABC – XYZ</h3><div class="sub">Số mã và tỷ trọng doanh thu bán lẻ của từng ô.</div><div id="abc-matrix"></div></div>
-   <div class="card"><h3>Nhóm ABC</h3><div class="sub">Mức phục vụ dùng cho tồn kho an toàn: A 98% · B 95% · C 90%.</div><div id="tbl-abc"></div></div>
+   <div class="card"><h3>Nhóm ABC</h3><div class="sub">Mức phục vụ dùng cho tồn kho an toàn: A 98% · B 95% · C 90%.</div><div class="tbl-wrap" id="tbl-abc"></div></div>
   </div></div>
   <div class="sub-page" id="an-le"><div class="grid g2">
    <div class="card"><h3>Hệ số số lượng bán trong cửa sổ các dịp lễ</h3><div class="sub">1 = như ngày thường. Phần lớn dịp lễ làm giảm lượng bán.</div><div class="chart lg"><canvas id="c-le"></canvas></div></div>
@@ -220,7 +220,7 @@ textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px
      <select id="lb-stage"><option value="cham">8 tuần chấm điểm</option><option value="chon">4 tuần chọn mô hình</option></select></div><div class="chart lg"><canvas id="c-lb"></canvas></div></div>
    <div class="card"><h3>Mô hình “nhìn” vào đâu? (SHAP)</h3><div class="sub">|SHAP| trung bình của LightGBM cấp nhóm hàng.</div><div class="chart lg"><canvas id="c-shap"></canvas></div></div>
   </div>
-  <div class="card" style="margin-top:18px"><h3>Sai số theo cấp gộp</h3><div class="sub">WAPE theo tuần giảm mạnh khi gộp lên cấp cao hơn.</div><div id="tbl-capgop"></div><div class="note" id="kd-note" style="margin-top:12px"></div></div>
+  <div class="card" style="margin-top:18px"><h3>Sai số theo cấp gộp</h3><div class="sub">WAPE theo tuần giảm mạnh khi gộp lên cấp cao hơn.</div><div class="tbl-wrap" id="tbl-capgop"></div><div class="note" id="kd-note" style="margin-top:12px"></div></div>
  </section>
 
  <!-- ============ DỰ BÁO: THEO SẢN PHẨM ============ -->
@@ -271,18 +271,19 @@ textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px
 
  <!-- ============ BÁO CÁO CUỐI NGÀY ============ -->
  <section class="page" id="p-daily">
+  <div id="bc-closed" style="color:#b4541a;font-weight:600;margin:0 0 10px"></div>
   <div class="grid g4" id="kpi-daily"></div>
   <div class="grid g21" style="margin-top:18px">
    <div class="card"><h3>Doanh thu theo khung giờ</h3><div class="sub">Bán lẻ + đơn lớn (nghìn đ). Đường: trung bình cùng thứ của 4 tuần trước.</div><div class="chart"><canvas id="c-hour"></canvas></div></div>
    <div class="card"><h3>Tóm tắt cuối ngày</h3><div class="sub">Tự động sinh từ số liệu của ngày.</div><ul class="summary" id="daily-sum" style="padding-left:18px;margin:0"></ul></div>
   </div>
-  <div class="card" style="margin-top:18px"><h3>Top 5 sản phẩm bán chạy trong ngày</h3><div class="sub">Xếp theo doanh thu.</div><div id="tbl-top5"></div></div>
+  <div class="card" style="margin-top:18px"><h3>Top 5 sản phẩm bán lẻ chạy nhất trong ngày</h3><div class="sub">Xếp theo doanh thu bán lẻ; tỷ trọng tính trên doanh thu bán lẻ của ngày.</div><div class="tbl-wrap" id="tbl-top5"></div></div>
  </section>
 
  <!-- ============ PHƯƠNG PHÁP ============ -->
  <section class="page" id="p-method">
   <div class="grid g2">
-   <div class="card"><h3>Mô phỏng 8 tuần các cách nhập hàng</h3><div class="sub">Mã A, B; có chuyển tồn giữa các tuần; hàng tươi dư cuối tuần bị huỷ.</div><div class="chart"><canvas id="c-sim"></canvas></div><div id="tbl-sim" style="margin-top:12px"></div></div>
+   <div class="card"><h3>Mô phỏng 8 tuần các cách nhập hàng</h3><div class="sub">Mã A, B; có chuyển tồn giữa các tuần; hàng tươi dư cuối tuần bị huỷ.</div><div class="chart"><canvas id="c-sim"></canvas></div><div class="tbl-wrap" id="tbl-sim" style="margin-top:12px"></div></div>
    <div class="card"><h3>Quy trình dữ liệu B01 → B07</h3><div class="sub">Mỗi bước là một tệp Python, chạy lại toàn bộ bằng một lệnh.</div>
     <div class="flow" id="flow"></div>
     <div class="note" style="margin-top:14px" id="method-note"></div></div>
@@ -323,7 +324,10 @@ function pager(el, page, total, size, cb, unit='dòng'){
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>cb(page+(+b.dataset.d)));
 }
 function download(name, text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv'})); a.download=name; a.click(); }
-const toCSV = (cols, rows) => [cols.join(',')].concat(rows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))).join('\n');
+const csvCell = (c, v) => { if(v===null || v===undefined) return '""';
+  if(typeof v==='number') return `"${(Number.isInteger(v) ? String(v) : v.toFixed(2)).replace('.', ',')}"`;
+  const s = String(v).replace(/"/g,'""'); return /^(ma_hang|ma)$/.test(c) ? `="${s}"` : `"${s}"`; };
+const toCSV = (cols, rows) => [cols.join(';')].concat(rows.map(r=>cols.map(c=>csvCell(c, r[c])).join(';'))).join('\r\n');
 const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 
 /* ------------------ hình minh hoạ (vẽ bằng SVG, hoặc ảnh thật đặt trong app/assets) ------------------ */
@@ -642,7 +646,7 @@ function renderAlertsTable(p){
   alPage = Math.max(0, Math.min(p, Math.ceil(rows.length/15)-1));
   document.getElementById('tbl-alerts').innerHTML = table([{t:'Mức',f:r=>{const m=String(r.muc); return `<span class="tag ${['','t-red','t-orange','t-blue','t-green'][+m[0]]||'t-grey'}">${esc(m.replace(/^\d-/,''))}</span>`;}},{t:'Sản phẩm / Dịp',f:r=>`<b>${esc(r.ten)}</b><br><small>${esc(r.ma_hang)} ${r.abc?'· nhóm '+r.abc:''}</small>`},
     {t:'Cảnh báo',f:r=>`<span class="tag ${AL[r.loai][1]}">${AL[r.loai][0]}</span>`},{t:'Chi tiết',k:'chi_tiet'},{t:'Gợi ý',k:'goi_y'},
-    {t:'Thao tác',f:r=>SPI[r.ma_hang]!==undefined?`<button class="btn sm" onclick="toOrder('${esc(r.ma_hang)}')">Đề xuất</button>`:''}], rows.slice(alPage*15, alPage*15+15));
+    {t:'Thao tác',f:r=>SPI[r.ma_hang]!==undefined?`<button class="btn sm" data-ma="${esc(r.ma_hang)}" onclick="toOrder(this.dataset.ma)">Đề xuất</button>`:''}], rows.slice(alPage*15, alPage*15+15));
   pager(document.getElementById('pg-al'), alPage, rows.length, 15, renderAlertsTable, 'cảnh báo');
 }
 function renderAlerts(){
@@ -655,11 +659,13 @@ function renderAlerts(){
 function toOrder(ma){ go('order'); document.getElementById('od-q').value = ma; document.getElementById('od-pri').value=''; renderOrder(0); }
 
 /* ------------------ ĐỀ XUẤT NHẬP HÀNG (không cần số tồn) ------------------ */
-const PRI = {1:['Cao – nghi hết hàng','t-red'],2:['Dự phòng đơn sỉ','t-blue'],3:['Hàng tươi – đặt ngắn ngày','t-orange'],4:['Theo dự báo','t-grey']};
+const PRI = {1:['Cao – nghi đang hết hàng','t-red'],2:['Dự phòng đơn sỉ','t-blue'],3:['Hàng tươi – đặt ngắn ngày','t-orange'],4:['Theo dự báo','t-grey']};
+const DU_PHONG = Object.fromEntries((D.mua_si||[]).map(x=>[x.ma_hang, x.du_phong||0]));
 const ORD = SP.map(r=>{ const a = AL_MA[r.ma_hang]||[]; const pri = a.includes('NGHI_DANG_HET_HANG')?1 : a.includes('DU_PHONG_DON_SI')?2 : r.hang_tuoi?3 : 4;
-  const can = Math.ceil(r.du_bao_7_ngay + r.SS); return {r, pri, can, tien: can*r.gia_von}; })
+  const dp = a.includes('DU_PHONG_DON_SI') ? (DU_PHONG[r.ma_hang]||0) : 0;
+  const can = Math.ceil(r.du_bao_7_ngay + r.SS + dp); return {r, pri, dp, can, tien: can*r.gia_von}; })
   .sort((a,b)=> a.pri-b.pri || b.tien-a.tien);
-let HD = store.get('dp-handled', []);
+let HD = store.get('dp-handled', []); if(!Array.isArray(HD)) HD = [];
 const lastDecision = () => Object.fromEntries(HD.map(h=>[h.ma_hang, h]));
 let odPage = 0;
 function odRows(){ const q = document.getElementById('od-q').value.trim().toLowerCase(), p = document.getElementById('od-pri').value, a = document.getElementById('od-abc').value;
@@ -670,10 +676,10 @@ function renderOrder(p){
   document.getElementById('tbl-order').innerHTML = table([
    {t:'Sản phẩm / Mã',f:x=>`<b>${esc(x.r.ten)}</b><br><small>${esc(x.r.ma_hang)} · <span class="tag t-${x.r.abc}" style="padding:2px 7px">${x.r.abc}${x.r.xyz}</span></small>`},
    {t:'Ưu tiên',f:x=>`<span class="tag ${PRI[x.pri][1]}">${PRI[x.pri][0]}</span>`},
-   {t:'Dự báo 7 ngày',n:1,f:x=>fmt(x.r.du_bao_7_ngay,1)},{t:'SS',n:1,f:x=>fmt(x.r.SS)},{t:'Cần có',n:1,f:x=>`<b>${fmt(x.can)}</b>`},
+   {t:'Dự báo 7 ngày',n:1,f:x=>fmt(x.r.du_bao_7_ngay,1)},{t:'SS',n:1,f:x=>fmt(x.r.SS)},{t:'Dự phòng sỉ',n:1,f:x=>x.dp?fmt(x.dp):'–'},{t:'Cần có',n:1,f:x=>`<b>${fmt(x.can)}</b>`},
    {t:'Min / Max',n:1,f:x=>`${fmt(x.r.Min)} / ${fmt(x.r.Max)}`},{t:'Giá trị (đ)',n:1,f:x=>fmt(x.tien)},
-   {t:'Thao tác',f:x=>{ const d = dec[x.r.ma_hang]; return d ? `<span class="tag ${d.quyet_dinh==='Duyệt'?'t-green':'t-grey'}">${d.quyet_dinh} · ${d.ngay.slice(0,5)}</span>`
-     : `<button class="btn sm" onclick="decide('${esc(x.r.ma_hang)}','Duyệt')">Duyệt</button> <button class="btn ghost sm" onclick="decide('${esc(x.r.ma_hang)}','Bỏ qua')">Bỏ qua</button>`; }}], rows.slice(odPage*15, odPage*15+15), {empty:'Không có đề xuất phù hợp bộ lọc.'});
+   {t:'Thao tác',f:x=>{ const d = dec[x.r.ma_hang]; return d ? `<span class="tag ${d.quyet_dinh==='Duyệt'?'t-green':'t-grey'}">${esc(d.quyet_dinh)} · ${esc(String(d.ngay||'').split(' ').pop().slice(0,5))}</span>`
+     : `<button class="btn sm" data-ma="${esc(x.r.ma_hang)}" onclick="decide(this.dataset.ma,'Duyệt')">Duyệt</button> <button class="btn ghost sm" data-ma="${esc(x.r.ma_hang)}" onclick="decide(this.dataset.ma,'Bỏ qua')">Bỏ qua</button>`; }}], rows.slice(odPage*15, odPage*15+15), {empty:'Không có đề xuất phù hợp bộ lọc.'});
   pager(document.getElementById('pg-order'), odPage, rows.length, 15, renderOrder, 'đề xuất');
   const cnt = k => ORD.filter(x=>x.pri===k).length, dv = Object.values(dec).filter(h=>h.quyet_dinh==='Duyệt');
   document.getElementById('kpi-order').innerHTML = kpi('⛔','r', fmt(cnt(1)), 'Ưu tiên cao', 'Mã A, B nghi đang hết hàng') + kpi('📦','b', fmt(ORD.reduce((s,x)=>s+x.can,0)), 'Tổng lượng cần có 7 ngày', `${fmt(ORD.length)} mã A, B`) +
@@ -715,7 +721,9 @@ const BC = D.bc_ngay, BCD = Object.keys(BC.ngay).sort();
 let bcDay = BCD[BCD.length-1];
 const addDays = (s, n) => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 function renderDailyDay(day){
-  if(!BC.ngay[day]){ const near = BCD.filter(d=>d<=day); day = near.length ? near[near.length-1] : BCD[0]; }
+  let dong = '';
+  if(!BC.ngay[day]){ const near = BCD.filter(d=>d<=day); dong = day; day = near.length ? near[near.length-1] : BCD[0]; }
+  const tb = document.getElementById('bc-closed'); if(tb) tb.textContent = dong ? `Ngày ${dong.split('-').reverse().join('/')} cửa hàng không có giao dịch (đóng cửa) – đang hiển thị ngày mở cửa gần nhất trước đó.` : '';
   bcDay = day; const r = BC.ngay[day]; const inp = document.getElementById('bc-date'); if(inp) inp.value = day;
   const prev = [7,14,21,28].map(n=>BC.ngay[addDays(day,-n)]).filter(Boolean), lw = BC.ngay[addDays(day,-7)];
   const dt = x => x.le + x.lon, hd = x => x.hd_le + x.hd_lon, ch = (a, b) => b ? (a/b-1) : NaN;
@@ -745,7 +753,7 @@ function renderDailyDay(day){
     r.hd_tra>0 ? `Có <b>${fmt(r.hd_tra)}</b> hoá đơn trả hàng, trị giá ${fmt(Math.abs(r.tra))} đ.` : 'Không có hoá đơn trả hàng.',
     r.top.length ? `Sản phẩm doanh thu cao nhất: <b>${esc(r.top[0][1])}</b>.` : ''].filter(Boolean);
   document.getElementById('daily-sum').innerHTML = sum.map(s=>`<li>${s}</li>`).join('');
-  document.getElementById('tbl-top5').innerHTML = table([{t:'#',f:(x,i)=>i+1},{t:'Sản phẩm / Mã',f:x=>`<b>${esc(x[1])}</b><br><small>${esc(x[0])}</small>`},{t:'Số lượng',n:1,f:x=>fmt(x[2],1)},{t:'Doanh thu (đ)',n:1,f:x=>`<b>${fmt(x[3])}</b>`},{t:'Tỷ trọng',n:1,f:x=>pct(x[3]/dt(r))}], r.top, {empty:'Không có dữ liệu.'});
+  document.getElementById('tbl-top5').innerHTML = table([{t:'#',f:(x,i)=>i+1},{t:'Sản phẩm / Mã',f:x=>`<b>${esc(x[1])}</b><br><small>${esc(x[0])}</small>`},{t:'Số lượng',n:1,f:x=>fmt(x[2],1)},{t:'Doanh thu (đ)',n:1,f:x=>`<b>${fmt(x[3])}</b>`},{t:'Tỷ trọng',n:1,f:x=>pct(x[3]/r.le)}], r.top, {empty:'Không có dữ liệu.'});
 }
 function renderDaily(){ renderDailyDay(bcDay); }
 

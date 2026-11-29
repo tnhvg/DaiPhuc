@@ -5,6 +5,7 @@ trang "Xác nhận của đơn vị thực tập" (ảnh scan) và hai trang nh�
 bảng chữ viết tắt và toàn bộ nội dung từ "MỞ ĐẦU" đến hết phụ lục.
 """
 import json
+from docx.oxml.ns import qn
 
 import config as C
 import report_front as RF
@@ -52,10 +53,11 @@ def main():
     rep.set_anchor(rep.find_h1("LỜI CAM ĐOAN"))
     RF.tom_tat(rep, fe, ff, fi)
     # 2) Lời cam đoan: bỏ chi tiết Chronos (không còn dùng trong báo cáo này)
-    rep.replace_text("kể cả mô hình Chronos, ", "")
     rep.replace_text("Toàn bộ quy trình, kể cả mô hình Chronos, được", "Toàn bộ quy trình được")
+    rep.replace_text("kể cả mô hình Chronos, ", "")
+    rep.replace_text("từ ngày 18/07/2026 đến ngày 18/10/2026", "từ ngày 03/08/2026 đến ngày 03/11/2026")
     rep.replace_text("(Claude Code) để hỗ trợ lập trình, rà soát số liệu.",
-                     "(Claude Code) để hỗ trợ lập trình, xây dựng ứng dụng web và soạn thảo; phạm vi sử dụng được khai báo đầy đủ ở "
+                     "(Claude, ChatGPT) để tìm hiểu khái niệm, hỗ trợ lập trình, soạn thảo và kiểm tra văn bản; phạm vi sử dụng được khai báo đầy đủ ở "
                      "Phụ lục 5 theo Quy chế sử dụng AI của Khoa Thương mại điện tử.")
     # 3) Nội dung chính: thay toàn bộ từ "MỞ ĐẦU" tới trước "XÁC NHẬN CỦA ĐƠN VỊ THỰC TẬP"
     xn = rep.find_h1("XÁC NHẬN CỦA ĐƠN VỊ THỰC TẬP")
@@ -77,6 +79,20 @@ def main():
     rep.fill_abbrev(VIET_TAT)
     for h in ("DANH MỤC CÁC BẢNG BIỂU", "DANH MỤC CÁC HÌNH VẼ", "DANH MỤC CÁC KÝ HIỆU"):
         rep.ensure_page_break(h)
+    # chỗ sinh viên phải tự điền (link minh chứng, giải trình Mức 3): tô vàng để không bị bỏ sót
+    from docx.enum.text import WD_COLOR_INDEX
+    from docx.text.paragraph import Paragraph
+    for p_el in rep.doc.element.body.iter(qn("w:p")):
+        for r in Paragraph(p_el, rep.doc).runs:
+            if "[Em điền" in r.text:
+                r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+    # trang đầu (Tóm tắt → Danh mục ký hiệu) đánh số La Mã thường i, ii, … theo quy định của Khoa
+    sp = rep.doc.sections[1]._sectPr
+    pg = sp.find(qn("w:pgNumType"))
+    if pg is None:
+        from docx.oxml import OxmlElement
+        pg = OxmlElement("w:pgNumType"); sp.append(pg)
+    pg.set(qn("w:fmt"), "lowerRoman"); pg.set(qn("w:start"), "1")
     out = C.ROOT / "reports" / "Bao_cao_DaiPhuc.docx"
     try:
         rep.save(out)

@@ -12,6 +12,7 @@ Chạy:  .venv\\Scripts\\streamlit run app\\app.py
 import json
 import subprocess
 import sys
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -23,8 +24,10 @@ APP = Path(__file__).resolve().parent
 ROOT = APP.parent
 HTML_FILE = APP / "daiphuc.html"
 PAYLOAD_MAU = APP / "data" / "payload.json"
-COT_BAT_BUOC = ["Mã giao dịch", "Thời gian (theo giao dịch)", "Mã hàng", "Tên hàng", "Nhóm hàng(3 Cấp)", "SL", "Giá bán/SP",
-                "Giá vốn/SP", "Doanh thu (theo giao dịch)", "Tổng tiền hàng (theo giao dịch)", "Doanh thu (theo thời gian)"]
+sys.path.insert(0, str(ROOT / "src"))
+from config import COLUMN_MAP  # noqa: E402  – đủ mọi cột mà bước B01 cần
+COT_BAT_BUOC = list(COLUMN_MAP)
+THOI_GIAN_TOI_DA = 30 * 60  # giây; tránh tiến trình học lại chạy treo trên máy chủ
 
 st.set_page_config(page_title="Đại Phúc – Smart Retail", page_icon="🛒", layout="wide")
 
@@ -80,9 +83,19 @@ def chay_hoc_lai(xlsx_bytes: bytes, payload_cu: str, nhanh: bool, luon: bool, cb
         nhat_ky.append(line)
         if line.startswith("["):
             cb(line)
-    proc.wait()
+    try:
+        proc.wait(timeout=THOI_GIAN_TOI_DA)
+    except subprocess.TimeoutExpired:
+        proc.kill(); nhat_ky.append("Quá thời gian xử lý cho phép – đã dừng.")
+    finally:
+        xlsx.unlink(missing_ok=True)  # file gốc có tên nhân viên: luôn xoá, kể cả khi lỗi
+        # chỉ giữ payload.json và ket_qua.json; xoá dữ liệu giao dịch trung gian trên máy chủ
+        for x in work.iterdir():
+            if x.name not in ("payload.json", "ket_qua.json"):
+                shutil.rmtree(x, ignore_errors=True) if x.is_dir() else x.unlink(missing_ok=True)
     kq_file = work / "ket_qua.json"
     if proc.returncode != 0 or not kq_file.exists():
+        shutil.rmtree(work, ignore_errors=True)
         return False, None, nhat_ky
     return True, json.loads(kq_file.read_text(encoding="utf-8")), nhat_ky
 

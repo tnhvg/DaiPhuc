@@ -12,6 +12,7 @@ import pandas as pd
 
 NGUONG_TROI = 1.2
 NGUONG_LECH = 0.15
+SO_NGAY_DOI_CHIEU_TOI_THIEU = 5  # số ngày mở cửa tối thiểu để đánh giá trôi / lệch
 
 
 def snapshot(payload: dict) -> pd.DataFrame:
@@ -43,18 +44,21 @@ def quyet_dinh(rec: dict | None, wape_tham_chieu: float | None, so_ngay_moi: int
     ly_do = []
     if so_ngay_moi >= 7:
         ly_do.append(f"có {so_ngay_moi} ngày dữ liệu mới")
-    if rec and wape_tham_chieu and rec["so_ngay"] >= 7 and rec["WAPE_tuan"] > NGUONG_TROI * wape_tham_chieu:
-        ly_do.append(f"sai số tuần {rec['WAPE_tuan']:.1%} vượt {NGUONG_TROI:g} lần mức tham chiếu {wape_tham_chieu:.1%}")
-    if rec and rec["so_ngay"] >= 7 and abs(rec["Bias"]) > NGUONG_LECH:
-        ly_do.append(f"độ lệch {rec['Bias']:+.1%} vượt ±{NGUONG_LECH:.0%}")
+    du_ngay = bool(rec) and rec["so_ngay"] >= SO_NGAY_DOI_CHIEU_TOI_THIEU
+    if du_ngay and wape_tham_chieu and rec["WAPE_tuan"] > NGUONG_TROI * wape_tham_chieu:
+        ly_do.append(f"sai số tuần {rec['WAPE_tuan']:.1%} vượt {NGUONG_TROI:g} lần mức tham chiếu {wape_tham_chieu:.1%}".replace(".", ","))
+    if du_ngay and abs(rec["Bias"]) > NGUONG_LECH:
+        ly_do.append(f"độ lệch {rec['Bias']:+.1%} vượt ±{NGUONG_LECH:.0%}".replace(".", ","))
     if rec is None:
         trang_thai = "Chưa có ngày nào trùng với dự báo lần trước để đối chiếu."
-    elif rec["so_ngay"] < 7:
-        trang_thai = f"Mới có {rec['so_ngay']}/7 ngày thực tế để đối chiếu – chưa đủ một tuần."
+    elif not du_ngay:
+        trang_thai = f"Mới có {rec['so_ngay']} ngày thực tế để đối chiếu – cần ít nhất {SO_NGAY_DOI_CHIEU_TOI_THIEU} ngày mở cửa."
     elif wape_tham_chieu and rec["WAPE_tuan"] > NGUONG_TROI * wape_tham_chieu:
         trang_thai = "Cảnh báo: sai số tăng rõ so với lúc kiểm định – mô hình cần học lại."
+    elif abs(rec["Bias"]) > NGUONG_LECH:
+        trang_thai = "Cảnh báo: dự báo lệch có hệ thống so với thực tế – mô hình cần học lại."
     else:
-        trang_thai = "Ổn định: sai số tuần nằm trong ngưỡng so với lúc kiểm định."
+        trang_thai = "Ổn định: sai số tuần và độ lệch nằm trong ngưỡng so với lúc kiểm định."
     return {"hoc_lai": bool(ly_do), "ly_do": ly_do, "trang_thai": trang_thai}
 
 

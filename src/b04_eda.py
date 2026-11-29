@@ -31,7 +31,7 @@ def tong_quan(df, hd, nk):
         "so_dong": len(df), "so_hoa_don": int(df["ma_hd"].nunique()), "so_ma_hang": int(df["ma_hang"].nunique()),
         "so_nganh": int(df["nganh"].nunique()), "so_nhom2": int(df["nhom2"].nunique()), "so_nhom3": int(df["nhom3"].nunique()),
         "so_ngay_lich": len(nk), "so_ngay_mo": so_ngay_mo, "so_nhan_vien": int(df["ma_nv"].nunique()),
-        "doanh_thu": float(df["dt_thuc"].sum()), "loi_nhuan": float(df.loc[df.kenh != "KHUYEN_MAI_0D", "ln_thuc"].sum()),
+        "doanh_thu": float(df["dt_thuc"].sum()), "loi_nhuan": float(df.loc[df.kenh.isin(["BAN_LE", "DON_LON"]), "ln_thuc"].sum()),
         "dt_ngay_mo": float(df["dt_thuc"].sum() / so_ngay_mo),
         "hd_ngay_mo": float(hd.loc[hd.kenh == "BAN_LE", "ma_hd"].count() / so_ngay_mo),
         "aov_ban_le": float(hd.loc[hd.kenh == "BAN_LE", "dt"].mean()),
@@ -105,8 +105,10 @@ def xu_huong(df, hd, nk):
         s = nk[(nk.ngay >= a) & (nk.ngay <= b) & nk.mo_cua]
         return {"ngay_mo": len(s), "dt_le": s["dt_BAN_LE"].sum(), "hd_le": s["so_hd_BAN_LE"].sum(),
                 "dt_si": s["dt_DON_LON"].sum(), "ln_le": s["ln_BAN_LE"].sum()}
-    a = ky(pd.Timestamp("2025-07-15"), pd.Timestamp("2025-08-02"))
-    b = ky(pd.Timestamp("2026-07-15"), pd.Timestamp("2026-08-02"))
+    d_cuoi = nk.ngay.max(); d_dau = max(nk.ngay.min() + pd.DateOffset(years=1), d_cuoi - pd.Timedelta(days=30))
+    a = ky(d_dau - pd.DateOffset(years=1), d_cuoi - pd.DateOffset(years=1))
+    b = ky(d_dau, d_cuoi)
+    nhan_a = f"{(d_dau - pd.DateOffset(years=1)):%d/%m}–{(d_cuoi - pd.DateOffset(years=1)):%d/%m/%Y}"; nhan_b = f"{d_dau:%d/%m}–{d_cuoi:%d/%m/%Y}"
     rows = []
     for ten, f in [("Doanh thu bán lẻ / ngày (triệu đ)", lambda k: k["dt_le"] / k["ngay_mo"] / 1e6),
                    ("Hoá đơn bán lẻ / ngày", lambda k: k["hd_le"] / k["ngay_mo"]),
@@ -115,7 +117,7 @@ def xu_huong(df, hd, nk):
                    ("Doanh thu đơn lớn / ngày (triệu đ)", lambda k: k["dt_si"] / k["ngay_mo"] / 1e6)]:
         va, vb = f(a), f(b)
         rows.append((ten, va, vb, (vb - va) / va if va else np.nan))
-    ck = pd.DataFrame(rows, columns=["Chỉ tiêu", "15/07–02/08/2025", "15/07–02/08/2026", "Thay đổi"])
+    ck = pd.DataFrame(rows, columns=["Chỉ tiêu", nhan_a, nhan_b, "Thay đổi"])
     ck.to_csv(C.DIR_TAB / "T3_cung_ky.csv", index=False, encoding="utf-8-sig")
     FACTS["cung_ky"] = ck.set_index("Chỉ tiêu")["Thay đổi"].to_dict()
     FACTS["thang"] = {"dt_le_ngay_max_thang": m["dt_le_ngay"].idxmax(), "dt_le_ngay_max": m["dt_le_ngay"].max(),
@@ -256,7 +258,12 @@ def bien_loi_nhuan(df):
     tg.to_csv(C.DIR_TAB / "T3_tang_gia_von.csv", encoding="utf-8-sig")
     lo_nghi = float(tg.loc["1,5–3,0 (nghi sai giá vốn)", "ln"]) if "1,5–3,0 (nghi sai giá vốn)" in tg.index else 0.0
     bien_neu_bo_nghi = (b["ln_thuc"].sum() - lo_nghi) / (b["dt_thuc"].sum() - float(tg.loc["1,5–3,0 (nghi sai giá vốn)", "dt"]))
-    FACTS["tang_gia_von"] = {"bang": tg.to_dict(orient="index"), "lo_nghi_sai": lo_nghi, "bien_neu_bo_nghi": bien_neu_bo_nghi}
+    nghi = b[(tang == "1,5–3,0 (nghi sai giá vốn)").values]
+    lo_ma = nghi.groupby("ma_hang")["ln_thuc"].sum().sort_values()
+    lo_ma = lo_ma[lo_ma < 0]
+    so_ma_80 = int((lo_ma.cumsum() / lo_ma.sum() < 0.8).sum() + 1) if len(lo_ma) else 0
+    FACTS["tang_gia_von"] = {"bang": tg.to_dict(orient="index"), "lo_nghi_sai": lo_nghi, "bien_neu_bo_nghi": bien_neu_bo_nghi,
+                             "so_ma_nghi": int(nghi["ma_hang"].nunique()), "so_ma_80_lo": so_ma_80}
     FACTS["bien"] = {"bien_chung": bien_chung, "dt_tv_nhom2": dt_tv, "so_nhom2": len(n2),
                      "o": o.to_dict(orient="index"), "so_nhom_lo": int((n2.bien < 0).sum()),
                      "nhom_lo": n2[n2.bien < 0].sort_values("ln")[["nhom2", "dt", "ln", "bien"]].to_dict(orient="records"),
@@ -510,14 +517,17 @@ def mua_si(df):
         g["muc"] = np.select([g.so_thang >= np.ceil(so_thang / 2), g.so_lan >= 2], ["Thường xuyên", "Thỉnh thoảng"], default="Một lần")
         g["du_phong"] = np.ceil(g["sl_tv"]); g["von_du_phong"] = g["du_phong"] * g["gia_von"]
         return g, so_thang
-    df = df[df.ngay < "2026-08-01"]  # bỏ 2 ngày tháng 8 để tính số tháng cho đúng
+    t_cuoi = df.ngay.max().to_period("M")
+    if df.loc[df.ngay.dt.to_period("M") == t_cuoi, "ngay"].dt.day.max() < 20:
+        df = df[df.ngay.dt.to_period("M") < t_cuoi]  # bỏ tháng cuối chưa đủ để tính số tháng cho đúng
     g, so_thang = tinh(df)
     g.sort_values(["muc", "so_thang", "so_lan"], ascending=[False, False, False]).to_csv(C.DIR_TAB / "T3_mua_si.csv", encoding="utf-8-sig")
     m = g.groupby("muc").agg(so_ma=("ten", "size"), so_lan=("so_lan", "sum"), dt=("dt_si", "sum"), von=("von_du_phong", "sum"))
     m["ty_trong_dt_si"] = m["dt"] / g["dt_si"].sum()
     m.to_csv(C.DIR_TAB / "T3_mua_si_muc.csv", encoding="utf-8-sig")
     # kiểm chứng ngoài mẫu: chọn trên 07/2025–04/2026, đối chiếu 05–07/2026
-    tr = df[df.ngay < "2026-05-01"]; te = df[df.ngay >= "2026-05-01"]
+    moc_oos = (df.ngay.max().to_period("M") - 2).to_timestamp()  # 3 tháng cuối dùng để kiểm chứng
+    tr = df[df.ngay < moc_oos]; te = df[df.ngay >= moc_oos]
     g1, _ = tinh(tr)
     chon = g1[g1.muc == "Thường xuyên"]
     si_te = te[te.kenh == "DON_LON"]
