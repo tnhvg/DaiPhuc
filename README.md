@@ -46,7 +46,7 @@ Thanh điều hướng một hàng: Tổng quan · Danh mục sản phẩm · Ph
 · Cảnh báo & nhập hàng ⌄ (Cảnh báo tồn kho / Đề xuất nhập hàng / Lịch sử xử lý đề xuất) · Báo cáo cuối ngày · Phương pháp.
 Dữ liệu không có số tồn kho nên **Đề xuất nhập hàng** tính lượng cần có cho 7 ngày = dự báo 7 ngày + SS, xếp theo ưu tiên
 (nghi hết hàng → dự phòng sỉ → hàng tươi → theo dự báo); duyệt/bỏ qua kèm ghi chú (lưu trong trình duyệt), xuất CSV.
-Ảnh minh hoạ trên trang Tổng quan được vẽ bằng SVG; muốn dùng ảnh thật của cửa hàng, đặt `hero/welcome/f1/f2/f3.jpg` vào `app/assets/` rồi chạy lại `build_payload.py`.
+Ảnh trên trang Tổng quan lấy từ Unsplash (giấy phép Unsplash, dùng miễn phí), có hình SVG dự phòng khi không tải được; muốn dùng ảnh của chính cửa hàng, đặt `hero/welcome/f1/f2/f3.jpg` vào `app/assets/` rồi chạy lại `build_payload.py`.
 
 ## Báo cáo Word
 `src/b07_report.py` dựng báo cáo trên **file mẫu trình bày** (bìa, cam đoan, cảm ơn, mục lục, xác nhận đơn vị thực tập, nhận xét),

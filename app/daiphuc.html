@@ -155,7 +155,7 @@ textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px
     <p id="welcome-p"></p>
     <button class="btn" onclick="go('daily')">Xem báo cáo cuối ngày →</button></div>
   </div>
-  <div class="features"><h2>Các tính năng quản lý nổi bật</h2><div class="grid g3" id="features"></div></div>
+  <div class="features"><h2>Các tính năng quản lý nổi bật</h2><div class="grid g3" id="features"></div><div style="text-align:right;font-size:11px;color:#8996ad;margin-top:14px">Ảnh minh hoạ: Unsplash</div></div>
   <div class="grid g4" id="kpi-overview"></div>
   <div class="grid g21" style="margin-top:18px">
    <div class="card"><div class="card-head"><div><h3>Doanh thu theo ngày</h3><div class="sub" id="rev-sub" style="margin:0"></div></div><div class="seg" id="rev-seg"><button class="on" data-n="7">7 ngày</button><button data-n="30">30 ngày</button></div></div><div class="chart"><canvas id="c-rev"></canvas></div></div>
@@ -359,7 +359,10 @@ function artSVG(kind, w, h, seed){
   return 'url("data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${s}</svg>`)+'")';
 }
 const IMG = D.anh || {};
-const bg = (key, kind, w, h, seed) => IMG[key] ? `url("${IMG[key]}")` : artSVG(kind, w, h, seed);
+/* Ảnh thật từ Unsplash (giấy phép Unsplash: dùng miễn phí, kể cả thương mại); hình SVG nằm dưới làm dự phòng khi không tải được ảnh. */
+const PHOTO = {hero:'1604719312566-8912e9227c6a', welcome:'1760776140488-32fcfab4066a', f1:'1578916171728-46686eac8d58', f2:'1759167632930-298bca6b4268', f3:'1583258292688-d0213dc5a3a8'};
+const bg = (key, kind, w, h, seed) => IMG[key] ? `url("${IMG[key]}")`
+  : (PHOTO[key] ? `url("https://images.unsplash.com/photo-${PHOTO[key]}?w=${Math.min(1800, w*1.4|0)}&q=80&auto=format&fit=crop"), ` : '') + artSVG(kind, w, h, seed);
 
 /* ------------------ điều hướng: một hàng + menu con ------------------ */
 const nAlert = D.canh_bao.filter(a=>a.muc.startsWith('1')).length;
