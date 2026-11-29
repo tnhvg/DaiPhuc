@@ -152,7 +152,7 @@ def trang_lich_su():
     ref = next((r["WAPE_tuan"] for r in d["diem_ma_hang"] if r["giai_doan"] == "cham" and r["ten"] == d["meta"]["mo_hinh_ma_hang"]), None)
     ch = ls[["tu", "WAPE_tuan"]].copy(); ch["Ngưỡng cảnh báo (1,2 × mức kiểm định)"] = (ref or 0) * 1.2
     ch = ch.rename(columns={"WAPE_tuan": "WAPE tuần"}).set_index("tu")
-    st.line_chart(ch * 100, y_label="Sai số (%)", x_label="Tuần dự báo bắt đầu", color=["#527b45", "#c43f3a"])
+    st.line_chart(ch * 100, y_label="Sai số (%)", x_label="Tuần dự báo bắt đầu", color=["#1d6fd8", "#d64545"])
     hien = ls.rename(columns={"lan_chay": "Lần chạy", "nguon": "Nguồn", "tu": "Từ", "den": "Đến", "so_ngay": "Số ngày", "so_ma": "Số mã",
                               "WAPE_tuan": "WAPE tuần", "WAPE_ngay": "WAPE ngày", "Bias": "Độ lệch", "hoc_lai": "Học lại", "ly_do": "Lý do", "trang_thai": "Trạng thái"})
     for c in ("WAPE tuần", "WAPE ngày", "Độ lệch"):
