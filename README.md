@@ -42,9 +42,11 @@ pipeline B04–B06 ──► app/build_payload.py ──► app/data/payload.jso
                                          └──► app/DaiPhuc_web.html (bản độc lập, mở thẳng bằng trình duyệt)
 Streamlit app/app.py: đọc payload.json ──► chèn vào app/daiphuc.html (HTML/CSS/JS + Chart.js) ──► nhúng toàn màn hình
 ```
-7 màn hình: Tổng quan · Phân tích kinh doanh · Danh mục & chính sách · Dự báo AI · Kiểm kho & nhập hàng · Cảnh báo · Mô phỏng & phương pháp.
-Màn hình **Kiểm kho & nhập hàng**: nhập tồn hiện tại / hàng đang về (hoặc tải CSV `ma_hang,ton_hien_tai,hang_dang_ve`) →
-tồn khả dụng, mức cảnh báo (Đã hết → Sắp hết 7 ngày → Chạm Min → Tồn quá nhiều → Bình thường), lượng nên nhập = Max − tồn khả dụng, xuất đơn nhập hàng.
+Thanh điều hướng một hàng: Tổng quan · Danh mục sản phẩm · Phân tích kinh doanh ⌄ · Dự báo AI ⌄ (Tổng quan dự báo / Theo sản phẩm / Lịch sử dự báo)
+· Cảnh báo & nhập hàng ⌄ (Cảnh báo tồn kho / Đề xuất nhập hàng / Lịch sử xử lý đề xuất) · Báo cáo cuối ngày · Phương pháp.
+Dữ liệu không có số tồn kho nên **Đề xuất nhập hàng** tính lượng cần có cho 7 ngày = dự báo 7 ngày + SS, xếp theo ưu tiên
+(nghi hết hàng → dự phòng sỉ → hàng tươi → theo dự báo); duyệt/bỏ qua kèm ghi chú (lưu trong trình duyệt), xuất CSV.
+Ảnh minh hoạ trên trang Tổng quan được vẽ bằng SVG; muốn dùng ảnh thật của cửa hàng, đặt `hero/welcome/f1/f2/f3.jpg` vào `app/assets/` rồi chạy lại `build_payload.py`.
 
 ## Báo cáo Word
 `src/b07_report.py` dựng báo cáo trên **file mẫu trình bày** (bìa, cam đoan, cảm ơn, mục lục, xác nhận đơn vị thực tập, nhận xét),

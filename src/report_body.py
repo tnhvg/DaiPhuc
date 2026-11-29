@@ -488,40 +488,49 @@ def chuong5(rep, fe, ff, fi, fs):
     rep.p("Đề tài xây dựng hai tầng cảnh báo tồn kho. Tầng thứ nhất dựa hoàn toàn vào dữ liệu bán hiện có "
           "(" + rep.next_table() + ") và được xuất ra tệp canh_bao.csv mỗi lần chạy lại.")
     rep.table(cb2, "Các cảnh báo sinh ra từ dữ liệu đến ngày 02/08/2026", font=10)
-    rep.p("Tầng thứ hai cần số tồn thực tế: trên ứng dụng web (Mục 4.9), chủ cửa hàng nhập hoặc tải lên tệp tồn kho (mã hàng, tồn hiện tại, hàng đang về); hệ thống tính tồn khả "
-          "dụng = tồn tại kho + hàng đang về và xếp mỗi mã vào một mức theo thứ tự ưu tiên: ĐÃ HẾT HÀNG (tồn = 0 nhưng có nhu cầu) → SẮP HẾT 7 NGÀY "
-          "(tồn khả dụng < dự báo 7 ngày) → CHẠM MỨC TỐI THIỂU (≤ Min) → TỒN QUÁ NHIỀU (đủ bán > 60 ngày, kèm số tiền đọng vốn) → BÌNH THƯỜNG; "
-          "lượng nên nhập = Max − tồn khả dụng. Dùng tồn khả dụng thay cho tồn tại kho giúp tránh đặt trùng khi hàng đã đặt chưa về.")
+    rep.p("Dữ liệu bán hàng của cửa hàng không có số tồn kho, vì vậy đề tài không bắt chủ cửa hàng nhập tồn thủ công mà chuyển cảnh báo thành "
+          "đề xuất nhập hàng dựa trên nhu cầu: với mỗi mã A, B, lượng hàng cần có cho 7 ngày tới = dự báo 7 ngày + tồn kho an toàn (SS). Khi đặt hàng, "
+          "người phụ trách chỉ cần trừ phần hàng còn trên kệ và trong kho. Các đề xuất được xếp theo mức ưu tiên: (1) mã nghi đang hết hàng; "
+          "(2) mã cần dự phòng đơn sỉ; (3) hàng tươi – đặt ngắn ngày; (4) các mã còn lại theo dự báo. Mỗi đề xuất có thể được duyệt hoặc bỏ qua "
+          "kèm ghi chú, và được lưu thành lịch sử xử lý để đối chiếu về sau.")
     rep.h2("4.9. Ứng dụng web")
     rep.p("Ứng dụng web của đề tài gồm ba lớp: (1) script app/build_payload.py gom các "
           "bảng đã tổng hợp của pipeline (B04–B06) thành một tệp JSON; (2) giao diện app/daiphuc.html viết bằng HTML, CSS và JavaScript "
-          "(thư viện biểu đồ Chart.js), có thanh menu bên trái và bảy trang; (3) Streamlit làm lớp vỏ: đọc JSON, chèn vào trang HTML rồi nhúng "
+          "(thư viện biểu đồ Chart.js), có thanh điều hướng ngang một hàng với các menu con; (3) Streamlit làm lớp vỏ: đọc JSON, chèn vào trang HTML rồi nhúng "
           "toàn màn hình. Cách làm này cho giao diện linh hoạt như một trang web thật nhưng vẫn triển khai đơn giản bằng Streamlit. Ngoài ra, "
           "build_payload.py xuất thêm bản DaiPhuc_web.html chứa sẵn dữ liệu, mở trực tiếp bằng trình duyệt mà không cần máy chủ. Trang web chỉ "
-          "chứa số liệu đã tổng hợp, không có tên nhân viên hay mã hoá đơn. Ngoài bảy màn hình của giao diện HTML, ứng dụng có thêm hai trang "
+          "chứa số liệu đã tổng hợp, không có tên nhân viên hay mã hoá đơn. Ngoài các màn hình của giao diện HTML, ứng dụng có thêm hai trang "
           "Streamlit cho vòng lặp tự đánh giá (Mục 4.10) và được triển khai công khai trên Streamlit Community Cloud để chủ cửa hàng và "
           "giảng viên truy cập qua đường link, không cần cài đặt.")
     rep.table(pd.DataFrame([
-        ("Tổng quan", "Thẻ KPI (doanh thu, biên, hoá đơn/ngày, đơn lớn); doanh thu theo tháng và kênh; so sánh cùng kỳ; doanh thu 90 ngày; bản đồ nhiệt giờ × thứ"),
-        ("Phân tích kinh doanh", "Sáu thẻ: ngành và ma trận biên; giá vốn bất thường; ABC–XYZ; lễ Tết; luật kết hợp; mua sỉ"),
-        ("Danh mục & chính sách", "Tra cứu 1.581 mã A, B: bán 8 tuần, dự báo 7 ngày, σ, SS, ROP, EOQ, Min, Max; xem chi tiết từng mã; tải CSV"),
-        ("Dự báo AI", "Kết quả kiểm định 12 tuần, dự báo 7 ngày tới, bảng xếp hạng 12 mô hình ở hai cấp, SHAP, sai số theo cấp gộp"),
-        ("Kiểm kho & nhập hàng", "Nhập tồn hiện tại và hàng đang về (hoặc tải CSV) → mức cảnh báo, lượng nên nhập, tiền đọng vốn; xuất đơn nhập hàng"),
-        ("Cảnh báo", "Danh sách cảnh báo sinh từ dữ liệu bán, lọc theo loại"),
+        ("Tổng quan", "Giới thiệu, ô tìm sản phẩm, ba tính năng nổi bật; thẻ KPI; doanh thu 7/30 ngày gần nhất; cảnh báo nhanh; doanh thu theo tháng, cùng kỳ, bản đồ nhiệt giờ × thứ"),
+        ("Danh mục sản phẩm", "Tra cứu 1.581 mã A, B: bán 8 tuần, dự báo 7 ngày, σ, SS, ROP, EOQ, Min, Max; xem chi tiết từng mã; xuất CSV"),
+        ("Phân tích kinh doanh (menu con)", "Ngành và ma trận biên; giá vốn bất thường; ABC–XYZ; lễ Tết; luật kết hợp; mua sỉ"),
+        ("Dự báo AI › Tổng quan dự báo", "Kết quả kiểm định 12 tuần, dự báo 7 ngày tới, bảng xếp hạng 12 mô hình ở hai cấp, SHAP, sai số theo cấp gộp"),
+        ("Dự báo AI › Theo sản phẩm", "Ba nhóm: top 50 mã theo dự báo; mã có nguy cơ hết hàng; mã dự báo tăng mạnh so với 4 tuần gần nhất; tìm kiếm, lọc phân khúc, xuất CSV"),
+        ("Dự báo AI › Lịch sử dự báo", "Sai số các lần đối chiếu dự báo với thực tế, ngưỡng học lại, nhật ký các lần đánh giá"),
+        ("Cảnh báo & nhập hàng › Cảnh báo tồn kho", "Danh sách cảnh báo sinh từ dữ liệu bán, lọc theo loại, chuyển nhanh sang đề xuất nhập"),
+        ("Cảnh báo & nhập hàng › Đề xuất nhập hàng", "Lượng cần có 7 ngày = dự báo + SS, xếp theo mức ưu tiên; duyệt/bỏ qua kèm ghi chú; xuất đơn đề xuất"),
+        ("Cảnh báo & nhập hàng › Lịch sử xử lý", "Các đề xuất đã duyệt hoặc bỏ qua: số lượng, giá trị, ngày, ghi chú"),
+        ("Báo cáo cuối ngày", "Chọn ngày: doanh thu, số hoá đơn, số lượng, giá trị TB/đơn, đơn lớn, trả hàng, lợi nhuận; doanh thu theo khung giờ; tóm tắt tự động; top 5 sản phẩm"),
         ("Mô phỏng & phương pháp", "Kết quả mô phỏng 5 cách nhập hàng; quy trình dữ liệu B01–B07"),
         ("Nạp dữ liệu & học lại (trang Streamlit)", "Tải file KiotViet mới → làm sạch, tự đánh giá dự báo cũ, học lại mô hình, cập nhật bảng điều khiển (Mục 4.10)"),
         ("Lịch sử đánh giá (trang Streamlit)", "Sai số dự báo từng tuần, ngưỡng cảnh báo trôi, lý do học lại")],
         columns=["Màn hình", "Chức năng"]), "Các màn hình của ứng dụng web", source="Nguồn: Em xây dựng.", align_num=False)
-    rep.p("Màn hình Tổng quan (" + rep.next_fig() + ") giúp chủ cửa hàng nắm nhanh tình hình kinh doanh. Màn hình Danh mục & chính sách cho "
-          "biết mức Min/Max của từng mã; bấm vào một mã sẽ mở cửa sổ chi tiết gồm lượng bán 8 tuần gần nhất và dự báo 7 ngày tới.")
+    rep.p("Màn hình Tổng quan (" + rep.next_fig() + ") giúp chủ cửa hàng nắm nhanh tình hình kinh doanh và đi thẳng tới ba việc thường dùng: "
+          "xem dự báo, duyệt đề xuất nhập hàng và xem báo cáo cuối ngày. Màn hình Danh mục sản phẩm cho biết mức Min/Max của từng mã; bấm vào "
+          "một mã sẽ mở cửa sổ chi tiết gồm lượng bán 8 tuần gần nhất và dự báo 7 ngày tới.")
     rep.figure(C.DIR_FIG / "H5_web_overview.png", "Màn hình Tổng quan của ứng dụng web", width=15.5, source="Nguồn: Em xây dựng.")
-    rep.figure(C.DIR_FIG / "H5_web_catalog.png", "Màn hình Danh mục và chính sách tồn kho", width=15.5, source="Nguồn: Em xây dựng.")
-    rep.p("Màn hình Dự báo AI trình bày minh bạch kết quả kiểm định: đường dự báo và thực tế trong 12 tuần, có vạch chia giai đoạn chọn và "
-          "giai đoạn chấm điểm, cùng bảng xếp hạng mô hình. Màn hình Kiểm kho & nhập hàng là nơi chủ cửa hàng dùng hằng tuần: nhập số tồn, hệ "
-          "thống tự tính tồn khả dụng, xếp mức cảnh báo theo đúng thứ tự ưu tiên ở Mục 4.8 và xuất đơn nhập hàng đề xuất. Số đã nhập được lưu "
-          "trong trình duyệt nên lần sau mở lại không phải nhập lại.")
-    rep.figure(C.DIR_FIG / "H5_web_forecast.png", "Màn hình Dự báo AI", width=15.5, source="Nguồn: Em xây dựng.")
-    rep.figure(C.DIR_FIG / "H5_web_stock.png", "Màn hình Kiểm kho và nhập hàng", width=15.5, source="Nguồn: Em xây dựng.")
+    rep.figure(C.DIR_FIG / "H5_web_catalog.png", "Màn hình Danh mục sản phẩm và chính sách tồn kho", width=15.5, source="Nguồn: Em xây dựng.")
+    rep.p("Nhóm màn hình Dự báo AI trình bày minh bạch kết quả kiểm định: đường dự báo và thực tế trong 12 tuần, có vạch chia giai đoạn chọn và "
+          "giai đoạn chấm điểm, cùng bảng xếp hạng mô hình; trang Dự báo theo sản phẩm cho phép xem nhanh ba nhóm mã cần chú ý.")
+    rep.figure(C.DIR_FIG / "H5_web_forecast.png", "Màn hình Tổng quan dự báo", width=15.5, source="Nguồn: Em xây dựng.")
+    rep.figure(C.DIR_FIG / "H5_web_fcsku.png", "Màn hình Dự báo theo sản phẩm", width=15.5, source="Nguồn: Em xây dựng.")
+    rep.p("Màn hình Đề xuất nhập hàng là nơi chủ cửa hàng dùng hằng tuần: các mã được xếp theo mức ưu tiên ở Mục 4.8, mỗi dòng có nút duyệt hoặc "
+          "bỏ qua kèm ghi chú, và toàn bộ danh sách có thể xuất thành đơn đề xuất. Màn hình Báo cáo cuối ngày tóm tắt một ngày bán hàng bất kỳ, "
+          "so sánh với cùng thứ của các tuần trước và chỉ ra khung giờ, sản phẩm bán chạy nhất.")
+    rep.figure(C.DIR_FIG / "H5_web_order.png", "Màn hình Đề xuất nhập hàng", width=15.5, source="Nguồn: Em xây dựng.")
+    rep.figure(C.DIR_FIG / "H5_web_daily.png", "Màn hình Báo cáo cuối ngày", width=15.5, source="Nguồn: Em xây dựng.")
     vong_lap(rep)
     rep.h2("4.11. Thảo luận")
     rep.p("Kết quả Chương 4 cho thấy với dữ liệu bán lẻ thưa, giá trị lớn nhất không nằm ở việc giảm thêm vài điểm phần trăm sai số mà ở việc chuyển "
@@ -689,7 +698,7 @@ def phu_luc(rep):
     rep.table(pd.DataFrame([
         ("src/config.py", "Toàn bộ tham số nghiệp vụ (ngưỡng, mức phục vụ, chi phí, lịch lễ)"), ("src/b01_ingest.py … b06_inventory.py", "Các bước B01–B06"),
         ("src/b05b_shap.py", "Giải thích mô hình bằng SHAP"), ("src/b07_report.py, report_*.py, docx_helpers.py", "Tổng hợp bảng, hình cho báo cáo"),
-        ("src/run_all.py", "Chạy toàn bộ quy trình"), ("app/build_payload.py, app/daiphuc.html, app/app.py", "Ứng dụng web: gom dữ liệu JSON, giao diện 7 màn hình, lớp vỏ Streamlit"),
+        ("src/run_all.py", "Chạy toàn bộ quy trình"), ("app/build_payload.py, app/daiphuc.html, app/app.py", "Ứng dụng web: gom dữ liệu JSON, giao diện 11 màn hình, lớp vỏ Streamlit"),
         ("reports/figures, reports/tables", "Hình và bảng kết quả"), ("outputs/", "Chính sách tồn kho, cảnh báo, facts_*.json")],
         columns=["Đường dẫn", "Nội dung"]), "Cấu trúc kho mã nguồn", source=False, align_num=False, font=10)
     rep.h2("Phụ lục 4. Chính sách tồn kho chi tiết (trích 30 mã nhóm A)")

@@ -36,6 +36,48 @@ def recs(df, nd=4):
     return json.loads(df.to_json(orient="records", force_ascii=False))
 
 
+GIO = list(range(6, 23))
+
+
+def bao_cao_ngay(hd, nk, sku_all, dim):
+    """Số liệu cho trang 'Báo cáo cuối ngày': mỗi ngày một bản ghi gọn (doanh thu theo kênh, theo giờ, top 5 mã)."""
+    h = hd[hd.kenh.isin(["BAN_LE", "DON_LON"])]
+    gio = (h[h.gio.between(GIO[0], GIO[-1])].groupby(["ngay", "gio"])["dt"].sum().unstack(fill_value=0)
+           .reindex(columns=GIO, fill_value=0))
+    sk = sku_all[sku_all.sl > 0]
+    so_sku = sk.groupby("ngay")["ma_hang"].nunique()
+    top = sk.sort_values("dt", ascending=False).groupby("ngay").head(5)
+    ten = dim["ten_hang"]
+    top_map = {d: [[m.replace("{DEL}", ""), str(ten.get(m, m)), round(float(s), 1), round(float(v))] for m, s, v in zip(g.ma_hang, g.sl, g.dt)]
+               for d, g in top.groupby("ngay")}
+    out = {}
+    for r in nk.itertuples():
+        if not r.mo_cua:
+            continue
+        d = r.ngay
+        out[d.strftime("%Y-%m-%d")] = {
+            "le": round(r.dt_BAN_LE), "lon": round(r.dt_DON_LON), "tra": round(r.dt_TRA_HANG),
+            "hd_le": int(r.so_hd_BAN_LE), "hd_lon": int(r.so_hd_DON_LON), "hd_tra": int(r.so_hd_TRA_HANG),
+            "sl": round(float(r.sl_BAN_LE + r.sl_DON_LON), 1), "ln": round(r.ln_BAN_LE + r.ln_DON_LON),
+            "sku": int(so_sku.get(d, 0)),
+            "gio": [round(v / 1000) for v in (gio.loc[d].tolist() if d in gio.index else [0] * len(GIO))],
+            "top": top_map.get(d, [])}
+    return {"gio": GIO, "ngay": out}
+
+
+def anh_minh_hoa():
+    """Ảnh thật của cửa hàng (tuỳ chọn): đặt hero/welcome/f1/f2/f3.jpg vào app/assets; không có thì web vẽ hình minh hoạ."""
+    import base64
+    res = {}
+    for k in ("hero", "welcome", "f1", "f2", "f3"):
+        for ext, mime in ((".jpg", "jpeg"), (".jpeg", "jpeg"), (".png", "png"), (".webp", "webp")):
+            f = ROOT / "app" / "assets" / f"{k}{ext}"
+            if f.exists():
+                res[k] = f"data:image/{mime};base64," + base64.b64encode(f.read_bytes()).decode()
+                break
+    return res
+
+
 def main(out=None, lich_su=None, standalone=True):
     fe = json.loads((OUT / "facts_eda.json").read_text(encoding="utf-8"))
     ff = json.loads((OUT / "facts_forecast.json").read_text(encoding="utf-8"))
@@ -107,6 +149,8 @@ def main(out=None, lich_su=None, standalone=True):
     p["san_pham"] = recs(cs[keep], 3)
     p["tuan_8"] = [pd.Timestamp(t).strftime("%d/%m") for t in tuan_cuoi]
     p["canh_bao"] = recs(pd.read_csv(OUT / "canh_bao.csv", dtype={"ma_hang": str}).fillna(""))
+    p["bc_ngay"] = bao_cao_ngay(hd, nk, sku_all=pd.read_parquet(STG / "mart_ngay_ma_hang.parquet"), dim=dim)
+    p["anh"] = anh_minh_hoa()
     f_vl = OUT / "facts_vong_lap.json"
     if lich_su is None and f_vl.exists():   # lịch sử vòng lặp đã ghi nhận (kiểm định + các lần nạp dữ liệu thật)
         lich_su = json.loads(f_vl.read_text(encoding="utf-8")).get("lich_su")

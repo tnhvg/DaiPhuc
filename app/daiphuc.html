@@ -4,230 +4,291 @@
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Đại Phúc — Smart Retail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--g:#1d6fd8;--g2:#1652a8;--g3:#3b8ef0;--gl:#eaf2fd;--gl2:#dbe8fb;--ink:#13233f;--ink2:#2a3a57;--muted:#6b7a93;--bg:#eef3fa;--white:#fff;--line:#dde6f2;
- --amber:#b77908;--amberbg:#fff0c2;--red:#c43f3a;--redbg:#ffe4e2;--blue:#3478f6;--bluebg:#eaf2ff;--violet:#7a5aa8;--shadow:0 14px 34px rgba(22,60,130,.08);--rad:22px}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Montserrat',system-ui,sans-serif;font-size:13px}
+:root{--g:#1d6fd8;--g2:#1652a8;--g3:#3b8ef0;--gl:#eaf2fd;--gl2:#dbe8fb;--gl3:#bcd3f2;--ink:#13233f;--ink2:#2a3a57;--muted:#66758f;--bg:#eef3fa;--line:#dde6f2;
+ --amber:#a86e00;--amberbg:#fff1c9;--red:#c43f3a;--redbg:#ffe4e2;--blue:#2f6fe0;--bluebg:#e7f0ff;--violet:#6d5bd0;--shadow:0 14px 34px rgba(22,60,130,.08);--rad:20px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Montserrat',system-ui,sans-serif;font-size:15px;font-weight:500;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}button{cursor:pointer}
-.wrap{max-width:1600px;margin:auto;padding:20px 30px 60px}
-/* ---- thanh menu ngang nổi ---- */
-.topnav{background:#fff;border-radius:24px;box-shadow:var(--shadow);display:flex;align-items:center;gap:6px;padding:12px 16px;position:sticky;top:12px;z-index:30;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;margin-right:14px}
-.logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,var(--g3),var(--g2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 8px 16px #1652a833}
-.brand-name{font-size:19px;font-weight:800;color:var(--g2);letter-spacing:-.4px}
-.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-.nav-button{border:0;background:transparent;color:var(--ink2);font-weight:700;padding:11px 13px;border-radius:13px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.wrap{max-width:1440px;margin:auto;padding:20px 28px 60px}
+/* ---------- thanh điều hướng: một hàng ---------- */
+.topnav{background:#fff;border-radius:22px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;padding:14px 22px;position:sticky;top:12px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer}
+.logo{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,var(--g3),var(--g2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 8px 16px #1652a833}
+.brand-name{font-size:20px;font-weight:800;color:var(--g2);letter-spacing:-.6px;white-space:nowrap}
+.nav{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-button{border:0;background:transparent;color:var(--ink2);font-size:clamp(11.5px,.92vw,13px);font-weight:750;padding:9px 9px;border-radius:11px;display:flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;letter-spacing:-.1px}
 .nav-button:hover{background:var(--gl)}.nav-button.active{background:var(--gl2);color:var(--g2)}
-.nav-button .badge-n{background:var(--red);color:#fff;border-radius:20px;font-size:10px;padding:1px 7px}
-.statusbar{display:flex;align-items:center;gap:12px;margin:18px 6px 6px;flex-wrap:wrap}
-.chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:11px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:7px}
+.nav-button .caret{font-size:9px;opacity:.7;transform:translateY(1px)}
+.nav-button .badge-n{background:var(--red);color:#fff;border-radius:20px;font-size:10px;font-weight:800;padding:1px 6px}
+.dd{position:fixed;z-index:60;background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(22,60,130,.18);padding:8px;min-width:230px;display:none}
+.dd.open{display:block}
+.dd button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:11px;padding:11px 14px;font-size:13px;font-weight:650;color:var(--ink2);white-space:nowrap}
+.dd button:hover,.dd button.on{background:var(--gl);color:var(--g2)}
+.statusbar{display:flex;align-items:center;gap:12px;margin:22px 8px 6px;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:10.5px;font-weight:650;color:var(--ink2);display:inline-flex;align-items:center;gap:7px}
 .chip i{width:7px;height:7px;border-radius:50%;background:var(--g3);display:inline-block}
-.spacer{flex:1}.today{font-weight:700;color:var(--ink2)}
-.bell{width:40px;height:40px;border-radius:50%;background:var(--gl);border:0;position:relative;font-size:16px;color:var(--g2)}
-.bell b{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red)}
-.avatar{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--g3),var(--g2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
-/* ---- tiêu đề trang ---- */
-.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 8px 22px;flex-wrap:wrap}
-.eyebrow{font-size:12px;color:var(--g);font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
-.ptitle{font-size:34px;font-weight:800;letter-spacing:-1px;margin:0;color:var(--ink)}
-.pdesc{color:var(--muted);margin:10px 0 0;font-size:14px;line-height:1.6;max-width:820px}
+.spacer{flex:1}.today{font-weight:700;color:var(--ink2);font-size:15px}
+.bell{width:40px;height:40px;border-radius:50%;background:var(--gl);border:0;position:relative;font-size:15px;color:var(--g2)}
+.bell b{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.avatar{width:50px;height:50px;border-radius:17px;background:linear-gradient(135deg,var(--g3),var(--g2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 10px 20px #1652a833}
+/* ---------- tiêu đề trang ---------- */
+.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:30px 40px 26px;flex-wrap:wrap}
+.eyebrow{font-size:14px;color:var(--g2);font-weight:850;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}
+.ptitle{font-size:38px;font-weight:800;letter-spacing:-1.5px;margin:0;color:var(--ink);line-height:1.15}
+.pdesc{color:var(--muted);margin:12px 0 0;font-size:16px;line-height:1.6;max-width:860px}
 .pactions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-/* ---- hero ---- */
-.hero{position:relative;border-radius:30px;overflow:hidden;min-height:330px;padding:46px 56px 80px;color:#fff;
- background:radial-gradient(1200px 400px at 85% 20%,rgba(255,255,255,.14),transparent 60%),linear-gradient(120deg,#0b2a5c 0%,#1652a8 48%,#3b8ef0 100%)}
-.hero svg.shelves{position:absolute;right:-20px;bottom:-10px;width:56%;height:100%;opacity:.28}
-.hero .tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:7px 14px;font-size:11px;font-weight:800;letter-spacing:1.3px}
-.hero h1{font-size:46px;line-height:1.08;margin:18px 0 14px;font-weight:800;letter-spacing:-1.5px;max-width:640px}
-.hero p{font-size:15px;line-height:1.7;max-width:620px;opacity:.92;margin:0 0 22px}
-.hero .stats-mini{display:flex;gap:28px;flex-wrap:wrap;margin-top:6px}
-.hero .stats-mini div b{display:block;font-size:24px;font-weight:800}.hero .stats-mini div span{font-size:11px;opacity:.85}
-.searchbar{position:relative;z-index:2;margin:-38px auto 26px;max-width:860px;background:#bcd3f2;border-radius:40px;padding:10px;display:flex;gap:10px;box-shadow:var(--shadow)}
-.searchbar input{flex:1;border:0;border-radius:30px;padding:14px 20px;outline:none;font-size:13px}
-/* ---- nút ---- */
-.btn{border:0;border-radius:24px;padding:11px 18px;font-weight:800;background:var(--g2);color:#fff;box-shadow:0 8px 18px #1652a833;white-space:nowrap}
-.btn:hover{background:#0f3f86}.btn.white{background:#fff;color:var(--ink);box-shadow:none}.btn.ghost{background:var(--gl);color:var(--g2);box-shadow:none}
-.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px}.seg button{border:0;background:transparent;border-radius:10px;padding:8px 14px;font-weight:800;color:#93a1b8}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0000000f}
-/* ---- lưới & thẻ ---- */
+.content{margin:0 40px}
+/* ---------- landing ---------- */
+.hero{position:relative;border-radius:26px;overflow:hidden;min-height:520px;padding:56px 78px 96px;color:#fff;background:#0b2a5c center/cover no-repeat;margin:16px 0 0}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,70,.86) 0%,rgba(10,42,96,.62) 42%,rgba(10,42,96,.08) 78%)}
+.hero>*{position:relative}
+.kicker{display:inline-block;background:var(--g);border-radius:20px;padding:8px 15px;font-size:12px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;box-shadow:0 8px 18px #0005}
+.hero h2{font-size:clamp(38px,4.3vw,60px);line-height:1.08;margin:22px 0 18px;font-weight:800;letter-spacing:-2px;max-width:720px}
+.hero p{font-size:16px;line-height:1.9;max-width:560px;margin:0 0 26px;font-weight:500}
+.searchbar{position:relative;z-index:2;margin:-36px auto 0;max-width:850px;background:var(--gl3);border-radius:40px;padding:12px 16px;display:flex;gap:10px;box-shadow:0 20px 40px rgba(22,60,130,.16)}
+.searchbar input{flex:1;min-width:0;border:0;border-radius:30px;padding:13px 20px;outline:none;font-size:13px;font-weight:500}
+.btn{border:0;border-radius:30px;padding:12px 17px;font-size:13px;font-weight:750;background:var(--g2);color:#fff;box-shadow:0 8px 18px #1652a833;white-space:nowrap}
+.btn:hover{background:#0f3f86}.btn.white{background:#fff;color:var(--ink);box-shadow:0 6px 14px #0002}.btn.ghost{background:#fff;color:var(--g2);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:9px 14px;font-size:12px}.btn.red{background:var(--redbg);color:var(--red);box-shadow:none}
+.welcome{display:grid;grid-template-columns:1fr 1.08fr;gap:36px;align-items:center;margin:48px 52px}
+.welcome .img{height:290px;border-radius:20px;background:#d8e4f4 center/cover;box-shadow:0 18px 38px rgba(22,60,130,.16)}
+.welcome h2{font-size:30px;font-weight:800;letter-spacing:-.6px;margin:0 0 16px;color:var(--g2)}
+.welcome p{color:var(--muted);line-height:1.95;margin:0 0 24px;font-size:15px}
+.features{background:linear-gradient(180deg,#e2ecf9,#eef3fa);border-radius:30px;padding:36px 52px 44px;margin:0 0 28px}
+.features>h2{text-align:center;font-size:26px;font-weight:800;color:var(--g2);margin:0 0 26px;letter-spacing:-.4px}
+.fcard{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.fcard .img{height:220px;background:#d8e4f4 center/cover}
+.fcard .bd{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.fcard h3{margin:0;font-size:17px;font-weight:850;letter-spacing:-.2px}
+.fcard p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7;flex:1}
+.fcard .btn{align-self:flex-start}
+.sec-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 4px 16px}
+.sec-title h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}
+/* ---------- lưới & thẻ ---------- */
 .grid{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
-@media(max-width:1200px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12{grid-template-columns:1fr}}
-@media(max-width:760px){.g2,.g4{grid-template-columns:1fr}.wrap{padding:12px 14px 40px}.hero{padding:30px 22px 70px}.hero h1{font-size:32px}.ptitle{font-size:26px}}
 .card{background:#fff;border-radius:var(--rad);box-shadow:var(--shadow);padding:22px;min-width:0;position:relative}
-.card h3{margin:0 0 4px;font-size:15px;font-weight:800}.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px;line-height:1.55}
-.kpi{overflow:hidden;padding:22px 22px 20px}.kpi::after{content:"";position:absolute;right:-12px;bottom:-14px;width:84px;height:70px;border-radius:30px 0 22px 0;background:var(--gl)}
-.kpi .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:18px;margin-bottom:14px}
-.kpi .l{color:var(--ink2);font-size:13px;font-weight:700}.kpi .v{font-size:30px;font-weight:800;letter-spacing:-1px;margin:4px 0 2px;color:var(--ink)}.kpi .d{font-size:11.5px;color:var(--muted);font-weight:600;position:relative;z-index:1}
-.ic.b{background:var(--bluebg);color:var(--blue)}.ic.g{background:var(--gl2);color:var(--g2)}.ic.o{background:var(--amberbg);color:var(--amber)}.ic.r{background:var(--redbg);color:var(--red)}.ic.v{background:#efe8f7;color:var(--violet)}
-.up{color:var(--g)!important}.down{color:var(--red)!important}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:850;letter-spacing:-.2px}.card .sub{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.6}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kpi{overflow:hidden;padding:24px}.kpi::after{content:"";position:absolute;right:-10px;bottom:-12px;width:78px;height:64px;border-radius:30px 0 20px 0;background:var(--gl)}
+.kpi .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:17px;margin-bottom:18px}
+.kpi .l{color:var(--ink2);font-size:14px;font-weight:650}.kpi .v{font-size:27px;font-weight:900;letter-spacing:-1px;margin:8px 0 4px;color:var(--ink)}.kpi .d{font-size:12px;color:var(--muted);font-weight:600;position:relative;z-index:1;line-height:1.5}
+.ic.b{background:var(--bluebg);color:var(--blue)}.ic.g{background:var(--gl2);color:var(--g2)}.ic.o{background:var(--amberbg);color:var(--amber)}.ic.r{background:var(--redbg);color:var(--red)}.ic.v{background:#ece8fb;color:var(--violet)}
+.up{color:#16855a!important}.down{color:var(--red)!important}
 .chart{position:relative;height:300px}.chart.sm{height:230px}.chart.lg{height:360px}
-/* ---- bảng ---- */
-table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--ink2);font-size:11.5px;font-weight:800;padding:12px 12px;background:#f2f6fc;position:sticky;top:0;z-index:1}
-td{padding:11px 12px;border-bottom:1px solid #edf1f7;vertical-align:middle}tr:hover td{background:#f8fbff}
+.seg{display:inline-flex;background:#f3f7fc;border:1px solid var(--line);border-radius:14px;padding:4px}.seg button{border:0;background:transparent;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;color:#8996ad}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0000000f}
+/* ---------- bảng ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--ink2);font-size:13px;font-weight:750;padding:14px 13px;background:#f2f6fc;position:sticky;top:0;z-index:1;white-space:nowrap}
+td{padding:13px 13px;border-bottom:1px solid #edf1f7;vertical-align:middle}tr:hover td{background:#f8fbff}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tbl-wrap{overflow:auto;max-height:600px;border-radius:14px}
-.tag{display:inline-block;border-radius:9px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+td small{color:#71809c;font-size:11.5px}
+.tbl-wrap{overflow:auto;max-height:640px;border-radius:14px}
+.tag{display:inline-block;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:750;white-space:nowrap}
 .t-A{background:var(--gl2);color:var(--g2)}.t-B{background:var(--amberbg);color:var(--amber)}.t-C{background:#eef1f6;color:#5b6984}
-.t-red{background:var(--redbg);color:var(--red);border:1px solid #f6c9c5}.t-orange{background:var(--amberbg);color:var(--amber);border:1px solid #f3dc93}.t-yellow{background:#fff6d6;color:#8a6a00}.t-blue{background:var(--bluebg);color:var(--blue)}.t-green{background:#e3f6ec;color:#16855a}.t-grey{background:#eef1f6;color:#5b6984}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.toolbar h3{margin:0 8px 0 0}
-.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;outline:none;font-weight:600;color:var(--ink2)}
-.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--muted);font-size:11px}
-.pager button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 11px;font-weight:700}.pager button:not([disabled]){color:#fff;background:var(--g)}
-.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;background:#fff;padding:6px;border-radius:16px;width:max-content;max-width:100%;box-shadow:var(--shadow)}
-.tab{border:0;background:transparent;border-radius:12px;padding:10px 15px;font-weight:800;color:var(--muted)}.tab.active{background:var(--g2);color:#fff}
+.t-red{background:var(--redbg);color:var(--red);border:1px solid #f6c9c5}.t-orange{background:var(--amberbg);color:var(--amber);border:1px solid #f3dc93}.t-blue{background:var(--bluebg);color:var(--blue);border:1px solid #cfe0ff}.t-green{background:#e3f6ec;color:#16855a;border:1px solid #bfe8d2}.t-grey{background:#eef1f6;color:#5b6984}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar h3{margin:0 auto 0 0}
+.toolbar input,.toolbar select,input.date{border:1px solid var(--line);border-radius:14px;padding:11px 15px;background:#fff;outline:none;font-size:13px;font-weight:650;color:var(--ink2)}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:14px;color:var(--muted);font-size:11.5px}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-size:11.5px;font-weight:700;color:#a4afc2}.pager button:not([disabled]){color:var(--g2)}.pager .cur{background:var(--g2);color:#fff;border-radius:9px;padding:6px 10px;font-weight:800}
+.tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;background:#fff;padding:6px;border-radius:16px;width:max-content;max-width:100%;box-shadow:var(--shadow)}
+.tab{border:0;background:transparent;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:750;color:var(--muted)}.tab.active{background:var(--g2);color:#fff}
 .sub-page{display:none}.sub-page.active{display:block}
 .page{display:none}.page.active{display:block}
 .heat td{text-align:center;font-size:11px;padding:7px 4px;border:2px solid #fff;border-radius:6px}
-.note{background:var(--gl);border-radius:14px;padding:13px 16px;color:var(--ink2);line-height:1.65;font-size:12.5px}
+.note{background:var(--gl);border-radius:14px;padding:14px 18px;color:var(--ink2);line-height:1.7;font-size:13px}
 .note.warn{background:#fff8e1}
-.stock-in{width:80px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:right;font-weight:700}
 .spark{display:inline-block;vertical-align:middle}
-.modal-bg{position:fixed;inset:0;background:#0d1b3a66;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:12px}
+.pick button{background:#f8fbff;border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;box-shadow:var(--shadow)}
+.pick button b{display:block;font-size:17px;font-weight:800;margin-bottom:8px;color:var(--ink)}.pick button span{font-size:12.5px;color:var(--muted)}
+.pick button.on{border:2px solid var(--g);background:#fff}
+.hint{font-size:13px;font-weight:700;color:var(--ink2);margin:0 2px 16px}
+.alert-row{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px solid #edf1f7}
+.alert-row .ai{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;font-size:15px}
+.alert-row .nm{flex:1;min-width:0}.alert-row .nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alert-row .nm small{color:var(--muted);font-size:11.5px}
+.link{color:var(--g2);font-weight:800;font-size:13px;cursor:pointer;border:0;background:transparent;padding:0}
+.modal-bg{position:fixed;inset:0;background:#0d1b3a66;display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
 .modal-bg.open{display:flex}.modal{background:#fff;border-radius:24px;max-width:860px;width:100%;padding:26px;max-height:90vh;overflow:auto}
 .modal h3{margin:0 0 4px;font-size:19px}.close{float:right;border:0;background:var(--gl);border-radius:12px;padding:7px 12px;font-weight:800;color:var(--g2)}
 .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.kv div{background:var(--gl);border-radius:14px;padding:12px}.kv b{display:block;font-size:17px}.kv small{color:var(--muted);font-size:11px}
-.flow{display:flex;gap:10px;flex-wrap:wrap}.flow div{flex:1;min-width:130px;background:var(--gl);border-radius:16px;padding:14px}.flow b{color:var(--g2)}
-.feat{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.feat:last-child{border:0}
-.feat .no{width:36px;height:36px;border-radius:12px;background:var(--gl);color:var(--g2);font-weight:800;display:grid;place-items:center;flex-shrink:0}
-.feat b{display:block;font-size:13px}.feat small{color:var(--muted)}.feat a{margin-left:auto;color:var(--g2);font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.flow{display:flex;gap:10px;flex-wrap:wrap}.flow div{flex:1;min-width:130px;background:var(--gl);border-radius:16px;padding:14px;font-size:13px}.flow b{color:var(--g2)}
+.summary li{margin:0 0 10px;line-height:1.65;font-size:14px}
+textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:80px;outline:none}
+@media(max-width:1250px){.nav-button{padding:8px 6px}.brand-name{display:none}}
+@media(max-width:1200px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12{grid-template-columns:1fr}.welcome{grid-template-columns:1fr;margin:40px 0}.content,.phead{margin-left:12px;margin-right:12px}}
+@media(max-width:760px){.g2,.g4,.pick{grid-template-columns:1fr}.wrap{padding:10px 12px 40px}.hero{padding:34px 24px 80px;min-height:440px}.ptitle{font-size:28px}.features{padding:26px 16px}.searchbar{flex-wrap:wrap;border-radius:26px}.searchbar input{flex-basis:100%}.today,.avatar{display:none}.kv{grid-template-columns:repeat(2,1fr)}.content,.phead{margin-left:0;margin-right:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
  <header class="topnav">
-  <div class="brand"><div class="logo">ĐP</div><div class="brand-name">Đại Phúc</div></div>
+  <div class="brand" onclick="go('overview')"><div class="logo">ĐP</div><div class="brand-name">Đại Phúc</div></div>
   <nav class="nav" id="nav"></nav>
  </header>
+ <div class="dd" id="dd"></div>
  <div class="statusbar">
   <span class="chip"><i></i><span id="data-range"></span></span>
-  <span class="chip" id="pill-model"></span>
   <span class="spacer"></span>
   <span class="today" id="today"></span>
-  <button class="bell" title="Mở cảnh báo" onclick="go('alerts')">⚠<b></b></button>
-  <div class="avatar">BHS</div>
+  <button class="bell" title="Cảnh báo" onclick="go('alerts')">🔔<b></b></button>
+  <div class="avatar">ĐP</div>
  </div>
  <div class="phead"><div><div class="eyebrow" id="p-eyebrow"></div><h1 class="ptitle" id="top-title"></h1><p class="pdesc" id="top-sub"></p></div><div class="pactions" id="p-actions"></div></div>
- <div class="content">
-  <section class="page" id="p-overview">
-   <div class="hero">
-    <svg class="shelves" viewBox="0 0 600 340" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-     <g fill="none" stroke="#fff" stroke-width="3"><path d="M60 80h520M60 170h520M60 260h520M60 40v300M580 40v300"/></g>
-     <g fill="#fff">
-      <rect x="80" y="44" width="34" height="34" rx="6"/><rect x="122" y="54" width="26" height="24" rx="5"/><rect x="156" y="38" width="22" height="40" rx="5"/><rect x="186" y="50" width="40" height="28" rx="6"/>
-      <rect x="240" y="46" width="30" height="32" rx="6"/><rect x="280" y="36" width="20" height="42" rx="5"/><rect x="310" y="52" width="46" height="26" rx="6"/><rect x="370" y="44" width="28" height="34" rx="6"/>
-      <rect x="410" y="56" width="36" height="22" rx="5"/><rect x="456" y="40" width="24" height="38" rx="5"/><rect x="492" y="48" width="38" height="30" rx="6"/><rect x="540" y="54" width="26" height="24" rx="5"/>
-      <rect x="80" y="130" width="28" height="38" rx="6"/><rect x="118" y="142" width="40" height="26" rx="6"/><rect x="168" y="126" width="24" height="42" rx="5"/><rect x="204" y="136" width="34" height="32" rx="6"/>
-      <rect x="250" y="146" width="44" height="22" rx="5"/><rect x="304" y="128" width="26" height="40" rx="5"/><rect x="340" y="138" width="36" height="30" rx="6"/><rect x="388" y="130" width="22" height="38" rx="5"/>
-      <rect x="420" y="144" width="42" height="24" rx="5"/><rect x="472" y="132" width="30" height="36" rx="6"/><rect x="512" y="140" width="50" height="28" rx="6"/>
-      <rect x="80" y="220" width="44" height="38" rx="6"/><rect x="134" y="230" width="30" height="28" rx="6"/><rect x="174" y="214" width="26" height="44" rx="5"/><rect x="210" y="226" width="40" height="32" rx="6"/>
-      <rect x="262" y="234" width="28" height="24" rx="5"/><rect x="300" y="218" width="46" height="40" rx="6"/><rect x="356" y="230" width="24" height="28" rx="5"/><rect x="390" y="222" width="38" height="36" rx="6"/>
-      <rect x="440" y="236" width="30" height="22" rx="5"/><rect x="480" y="216" width="26" height="42" rx="5"/><rect x="516" y="228" width="48" height="30" rx="6"/>
-     </g>
-    </svg>
-    <span class="tag">✦ SMART RETAIL ANALYTICS</span>
-    <h1>Phân tích bán hàng &amp; nhập hàng thông minh</h1>
-    <p>Theo dõi doanh thu, lượng khách và biên lợi nhuận của BHS Đại Phúc; dự báo nhu cầu 7 ngày tới cho từng mã hàng và nhận đề xuất nhập hàng theo mức tồn kho an toàn.</p>
-    <div class="stats-mini" id="hero-stats"></div>
-   </div>
-   <div class="searchbar"><input id="hero-q" placeholder="Tìm sản phẩm theo tên hoặc mã hàng…"/><button class="btn white" id="hero-find">Tìm sản phẩm</button><button class="btn" onclick="go('stock')">＋ Kiểm kho &amp; nhập hàng</button></div>
-   <div class="grid g4" id="kpi-overview"></div>
-   <div class="grid g21" style="margin-top:18px">
-    <div class="card"><h3>Doanh thu trung bình mỗi ngày mở cửa theo tháng</h3><div class="sub">Tách bán lẻ và đơn lớn; đường đỏ là biên lợi nhuận bán lẻ.</div><div class="chart"><canvas id="c-month"></canvas></div></div>
-    <div class="card"><h3>Các chức năng chính</h3><div class="sub">Lối tắt tới những việc cửa hàng cần làm hằng tuần.</div><div id="features"></div></div>
-   </div>
-   <div class="grid g12" style="margin-top:18px">
-    <div class="card"><h3>So sánh cùng kỳ 15/07 – 02/08</h3><div class="sub">Cùng 19 ngày của năm 2025 và 2026.</div><div id="yoy"></div></div>
-    <div class="card"><h3>Doanh thu bán lẻ theo ngày</h3><div class="sub">90 ngày gần nhất, đường đậm là trung bình 7 ngày.</div><div class="chart"><canvas id="c-daily"></canvas></div></div>
-   </div>
-   <div class="card" style="margin-top:18px"><h3>Số hoá đơn bán lẻ theo giờ × thứ</h3><div class="sub">Trung bình mỗi ngày mở cửa – dùng để xếp ca.</div><div id="heat" style="overflow:auto"></div></div>
-  </section>
 
-  <!-- ============ PHÂN TÍCH ============ -->
-  <section class="page" id="p-analysis">
-   <div class="tabs" data-group="an">
-    <button class="tab active" data-sub="an-nganh">Ngành & biên lợi nhuận</button><button class="tab" data-sub="an-gv">Giá vốn bất thường</button>
-    <button class="tab" data-sub="an-abc">ABC – XYZ</button><button class="tab" data-sub="an-le">Lễ Tết</button>
-    <button class="tab" data-sub="an-gio">Giỏ hàng</button><button class="tab" data-sub="an-si">Mua sỉ</button>
-   </div>
-   <div class="sub-page active" id="an-nganh"><div class="grid g2">
-    <div class="card"><h3>Doanh thu và biên theo ngành</h3><div class="sub">Cột: doanh thu (triệu đ) · Điểm: biên lợi nhuận gộp.</div><div class="chart lg"><canvas id="c-nganh"></canvas></div></div>
-    <div class="card"><h3>Ma trận doanh thu × biên (nhóm cấp 2)</h3><div class="sub">Trục ngang thang log; đường chia là trung vị doanh thu và biên chung.</div><div class="chart lg"><canvas id="c-matrix"></canvas></div></div>
-   </div></div>
-   <div class="sub-page" id="an-gv"><div class="grid g12">
-    <div class="card"><h3>Phân tầng theo tỷ số giá vốn / giá bán</h3><div class="sub">Tầng 1,5–3 lần nhiều khả năng là giá vốn nhập sai.</div><div id="tbl-tang"></div><div class="note warn" id="gv-note" style="margin-top:12px"></div></div>
-    <div class="card"><h3>Mã hàng lỗ nhiều nhất</h3><div class="sub">Cần đối chiếu giá vốn với hoá đơn nhập.</div><div class="tbl-wrap" id="tbl-lo"></div></div>
-   </div></div>
-   <div class="sub-page" id="an-abc"><div class="grid g2">
-    <div class="card"><h3>Ma trận ABC – XYZ</h3><div class="sub">Số mã và tỷ trọng doanh thu bán lẻ của từng ô.</div><div id="abc-matrix"></div></div>
-    <div class="card"><h3>Nhóm ABC</h3><div class="sub">Mức phục vụ dùng cho tồn kho an toàn: A 98% · B 95% · C 90%.</div><div id="tbl-abc"></div></div>
-   </div></div>
-   <div class="sub-page" id="an-le"><div class="grid g2">
-    <div class="card"><h3>Hệ số số lượng bán trong cửa sổ các dịp lễ</h3><div class="sub">1 = như ngày thường. Phần lớn dịp lễ làm giảm lượng bán.</div><div class="chart lg"><canvas id="c-le"></canvas></div></div>
-    <div class="card"><h3>Hệ số Tết theo ngành</h3><div class="sub">14 ngày trước Tết: doanh thu tăng mạnh hơn số lượng.</div><div class="tbl-wrap" id="tbl-tet"></div></div>
-   </div></div>
-   <div class="sub-page" id="an-gio"><div class="card"><h3>Luật kết hợp (nhóm hàng cấp 3)</h3><div class="sub">FP-Growth trên hoá đơn bán lẻ có ≥ 2 nhóm hàng; hỗ trợ ≥ 1%, lift ≥ 1,2.</div><div class="tbl-wrap" id="tbl-luat"></div></div></div>
-   <div class="sub-page" id="an-si"><div class="card"><h3>Mã hàng được mua sỉ thường xuyên</h3><div class="sub">Có đơn sỉ ở ít nhất một nửa số tháng; lượng dự phòng = số lượng trung vị một lần mua sỉ.</div><div class="tbl-wrap" id="tbl-si"></div></div></div>
-  </section>
-
-  <!-- ============ DANH MỤC & CHÍNH SÁCH ============ -->
-  <section class="page" id="p-catalog">
-   <div class="grid g4" id="kpi-catalog"></div>
-   <div class="card" style="margin-top:18px">
-    <div class="toolbar"><input id="cat-q" placeholder="Tìm mã / tên…" style="min-width:240px"/>
-     <select id="cat-abc"><option value="">Tất cả ABC</option><option>A</option><option>B</option></select>
-     <select id="cat-nganh"><option value="">Tất cả ngành</option></select>
-     <select id="cat-sort"><option value="du_bao_7_ngay">Sắp theo dự báo 7 ngày</option><option value="Max">Sắp theo mức Max</option><option value="sigma_ngay">Sắp theo độ biến động σ</option></select>
-     <button class="btn ghost" id="cat-export">Tải CSV</button></div>
-    <div class="tbl-wrap" id="tbl-cat"></div><div class="pager" id="pg-cat"></div>
-   </div>
-  </section>
-
-  <!-- ============ DỰ BÁO AI ============ -->
-  <section class="page" id="p-forecast">
-   <div class="grid g4" id="kpi-fc"></div>
-   <div class="grid g21" style="margin-top:18px">
-    <div class="card"><h3>Dự báo và thực tế – tổng cửa hàng (12 tuần kiểm định)</h3><div class="sub" id="bt-sub"></div><div class="chart"><canvas id="c-bt"></canvas></div></div>
-    <div class="card"><h3>Dự báo 7 ngày tới</h3><div class="sub">Tổng số lượng của các mã A, B theo ngày.</div><div class="chart"><canvas id="c-next"></canvas></div></div>
-   </div>
-   <div class="grid g2" style="margin-top:18px">
-    <div class="card"><h3>Bảng xếp hạng mô hình</h3><div class="toolbar"><select id="lb-level"><option value="nhom3">Cấp nhóm hàng cấp 3</option><option value="ma_hang">Cấp mã hàng A, B</option></select>
-      <select id="lb-stage"><option value="cham">8 tuần chấm điểm</option><option value="chon">4 tuần chọn mô hình</option></select></div><div class="chart lg"><canvas id="c-lb"></canvas></div></div>
-    <div class="card"><h3>Mô hình “nhìn” vào đâu? (SHAP)</h3><div class="sub">|SHAP| trung bình của LightGBM cấp nhóm hàng.</div><div class="chart lg"><canvas id="c-shap"></canvas></div></div>
-   </div>
-   <div class="card" style="margin-top:18px"><h3>Vòng lặp tự đánh giá – sai số dự báo từng tuần (cấp mã hàng A, B)</h3><div class="sub">Mỗi lần chạy lưu dự báo 7 ngày; khi nạp dữ liệu mới, dự báo đó được đối chiếu với thực tế. Vượt ngưỡng (đường đỏ) → học lại mô hình. Nạp dữ liệu ở trang “Nạp dữ liệu &amp; học lại”.</div><div class="chart sm"><canvas id="c-loop"></canvas></div></div>
-   <div class="card" style="margin-top:18px"><h3>Sai số theo cấp gộp</h3><div class="sub">WAPE theo tuần giảm mạnh khi gộp lên cấp cao hơn.</div><div id="tbl-capgop"></div><div class="note" id="kd-note" style="margin-top:12px"></div></div>
-  </section>
-
-  <!-- ============ KIỂM KHO & NHẬP HÀNG ============ -->
-  <section class="page" id="p-stock">
-   <div class="note" style="margin-bottom:16px">Nhập <b>tồn hiện tại</b> (và hàng đang về nếu có) cho từng mã, hoặc tải file CSV gồm cột <code>ma_hang, ton_hien_tai, hang_dang_ve</code>. Hệ thống tính <b>tồn khả dụng = tồn tại kho + hàng đang về</b>, xếp mức cảnh báo theo thứ tự ưu tiên và gợi ý lượng nhập = Max − tồn khả dụng. Số đã nhập được lưu trong trình duyệt này.</div>
-   <div class="grid g4" id="kpi-stock"></div>
-   <div class="card" style="margin-top:18px">
-    <div class="toolbar"><input id="st-q" placeholder="Tìm mã / tên…" style="min-width:220px"/>
-     <select id="st-level"><option value="">Mọi mức cảnh báo</option></select>
-     <label class="btn ghost" style="display:inline-block">Tải CSV tồn kho<input type="file" id="st-file" accept=".csv" hidden/></label>
-     <button class="btn" id="st-export">Xuất đơn nhập hàng</button><button class="btn ghost" id="st-clear">Xoá số đã nhập</button></div>
-    <div class="tbl-wrap" id="tbl-stock"></div><div class="pager" id="pg-stock"></div>
-   </div>
-  </section>
-
-  <!-- ============ CẢNH BÁO ============ -->
-  <section class="page" id="p-alerts">
-   <div class="grid g4" id="kpi-alerts"></div>
-   <div class="card" style="margin-top:18px"><div class="toolbar"><select id="al-type"><option value="">Mọi loại cảnh báo</option></select></div><div class="tbl-wrap" id="tbl-alerts"></div></div>
-  </section>
-
-  <!-- ============ MÔ PHỎNG & PHƯƠNG PHÁP ============ -->
-  <section class="page" id="p-method">
-   <div class="grid g2">
-    <div class="card"><h3>Mô phỏng 8 tuần các cách nhập hàng</h3><div class="sub">Mã A, B; có chuyển tồn giữa các tuần; hàng tươi dư cuối tuần bị huỷ.</div><div class="chart"><canvas id="c-sim"></canvas></div><div id="tbl-sim" style="margin-top:12px"></div></div>
-    <div class="card"><h3>Quy trình dữ liệu B01 → B07</h3><div class="sub">Mỗi bước là một tệp Python, chạy lại toàn bộ bằng một lệnh.</div>
-     <div class="flow" id="flow"></div>
-     <div class="note" style="margin-top:14px" id="method-note"></div></div>
-   </div>
-  </section>
+ <!-- ============ TỔNG QUAN ============ -->
+ <section class="page" id="p-overview">
+  <div class="hero" id="hero">
+   <span class="kicker">✦ Smart retail analytics</span>
+   <h2>Bán hàng &amp; nhập hàng thông minh, dễ dàng</h2>
+   <p>Theo dõi doanh thu và lượng khách của BHS Đại Phúc, dự báo nhu cầu 7 ngày tới cho từng mã hàng và chủ động nhận cảnh báo khi cần nhập thêm.</p>
+   <button class="btn white" onclick="go('forecast')">Khám phá dự báo AI →</button>
   </div>
+  <div class="searchbar"><input id="hero-q" placeholder="Tìm sản phẩm theo tên hoặc mã hàng…"/><button class="btn white" id="hero-find">Tìm sản phẩm</button><button class="btn" onclick="go('order')">＋ Đề xuất nhập hàng</button></div>
+  <div class="welcome">
+   <div class="img" id="img-welcome"></div>
+   <div><div class="eyebrow">Chào mừng đến với Đại Phúc</div><h2>Bảng điều khiển của BHS Đại Phúc</h2>
+    <p id="welcome-p"></p>
+    <button class="btn" onclick="go('daily')">Xem báo cáo cuối ngày →</button></div>
+  </div>
+  <div class="features"><h2>Các tính năng quản lý nổi bật</h2><div class="grid g3" id="features"></div></div>
+  <div class="grid g4" id="kpi-overview"></div>
+  <div class="grid g21" style="margin-top:18px">
+   <div class="card"><div class="card-head"><div><h3>Doanh thu theo ngày</h3><div class="sub" id="rev-sub" style="margin:0"></div></div><div class="seg" id="rev-seg"><button class="on" data-n="7">7 ngày</button><button data-n="30">30 ngày</button></div></div><div class="chart"><canvas id="c-rev"></canvas></div></div>
+   <div class="card"><div class="card-head"><div><h3>Cảnh báo nhanh</h3><div class="sub" style="margin:0">Sinh tự động từ dữ liệu bán</div></div><button class="link" onclick="go('alerts')">Xem cảnh báo →</button></div><div id="quick-alerts"></div><div class="pager" id="pg-qa"></div></div>
+  </div>
+  <div class="grid g21" style="margin-top:18px">
+   <div class="card"><h3>Doanh thu trung bình mỗi ngày mở cửa theo tháng</h3><div class="sub">Tách bán lẻ và đơn lớn; đường đỏ là biên lợi nhuận bán lẻ.</div><div class="chart"><canvas id="c-month"></canvas></div></div>
+   <div class="card"><h3>So sánh cùng kỳ 15/07 – 02/08</h3><div class="sub">Cùng 19 ngày của năm 2025 và 2026.</div><div id="yoy"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Số hoá đơn bán lẻ theo giờ × thứ</h3><div class="sub">Trung bình mỗi ngày mở cửa – dùng để xếp ca.</div><div id="heat" style="overflow:auto"></div></div>
+ </section>
+
+ <div class="content">
+ <!-- ============ PHÂN TÍCH ============ -->
+ <section class="page" id="p-analysis">
+  <div class="tabs" data-group="an">
+   <button class="tab active" data-sub="an-nganh">Ngành & biên lợi nhuận</button><button class="tab" data-sub="an-gv">Giá vốn bất thường</button>
+   <button class="tab" data-sub="an-abc">ABC – XYZ</button><button class="tab" data-sub="an-le">Lễ Tết</button>
+   <button class="tab" data-sub="an-gio">Giỏ hàng</button><button class="tab" data-sub="an-si">Mua sỉ</button>
+  </div>
+  <div class="sub-page active" id="an-nganh"><div class="grid g2">
+   <div class="card"><h3>Doanh thu và biên theo ngành</h3><div class="sub">Cột: doanh thu (triệu đ) · Điểm: biên lợi nhuận gộp.</div><div class="chart lg"><canvas id="c-nganh"></canvas></div></div>
+   <div class="card"><h3>Ma trận doanh thu × biên (nhóm cấp 2)</h3><div class="sub">Trục ngang thang log; đường chia là trung vị doanh thu và biên chung.</div><div class="chart lg"><canvas id="c-matrix"></canvas></div></div>
+  </div></div>
+  <div class="sub-page" id="an-gv"><div class="grid g12">
+   <div class="card"><h3>Phân tầng theo tỷ số giá vốn / giá bán</h3><div class="sub">Tầng 1,5–3 lần nhiều khả năng là giá vốn nhập sai.</div><div id="tbl-tang"></div><div class="note warn" id="gv-note" style="margin-top:12px"></div></div>
+   <div class="card"><h3>Mã hàng lỗ nhiều nhất</h3><div class="sub">Cần đối chiếu giá vốn với hoá đơn nhập.</div><div class="tbl-wrap" id="tbl-lo"></div></div>
+  </div></div>
+  <div class="sub-page" id="an-abc"><div class="grid g2">
+   <div class="card"><h3>Ma trận ABC – XYZ</h3><div class="sub">Số mã và tỷ trọng doanh thu bán lẻ của từng ô.</div><div id="abc-matrix"></div></div>
+   <div class="card"><h3>Nhóm ABC</h3><div class="sub">Mức phục vụ dùng cho tồn kho an toàn: A 98% · B 95% · C 90%.</div><div id="tbl-abc"></div></div>
+  </div></div>
+  <div class="sub-page" id="an-le"><div class="grid g2">
+   <div class="card"><h3>Hệ số số lượng bán trong cửa sổ các dịp lễ</h3><div class="sub">1 = như ngày thường. Phần lớn dịp lễ làm giảm lượng bán.</div><div class="chart lg"><canvas id="c-le"></canvas></div></div>
+   <div class="card"><h3>Hệ số Tết theo ngành</h3><div class="sub">14 ngày trước Tết: doanh thu tăng mạnh hơn số lượng.</div><div class="tbl-wrap" id="tbl-tet"></div></div>
+  </div></div>
+  <div class="sub-page" id="an-gio"><div class="card"><h3>Luật kết hợp (nhóm hàng cấp 3)</h3><div class="sub">FP-Growth trên hoá đơn bán lẻ có ≥ 2 nhóm hàng; hỗ trợ ≥ 1%, lift ≥ 1,2.</div><div class="tbl-wrap" id="tbl-luat"></div></div></div>
+  <div class="sub-page" id="an-si"><div class="card"><h3>Mã hàng được mua sỉ thường xuyên</h3><div class="sub">Có đơn sỉ ở ít nhất một nửa số tháng; lượng dự phòng = số lượng trung vị một lần mua sỉ.</div><div class="tbl-wrap" id="tbl-si"></div></div></div>
+ </section>
+
+ <!-- ============ DANH MỤC ============ -->
+ <section class="page" id="p-catalog">
+  <div class="grid g4" id="kpi-catalog"></div>
+  <div class="card" style="margin-top:18px">
+   <div class="toolbar"><h3>Danh mục mã A, B</h3><input id="cat-q" placeholder="⌕ Tìm mã / tên…" style="min-width:240px"/>
+    <select id="cat-abc"><option value="">Tất cả ABC</option><option>A</option><option>B</option></select>
+    <select id="cat-nganh"><option value="">Tất cả ngành</option></select>
+    <select id="cat-sort"><option value="du_bao_7_ngay">Sắp theo dự báo 7 ngày</option><option value="Max">Sắp theo mức Max</option><option value="sigma_ngay">Sắp theo độ biến động σ</option></select></div>
+   <div class="tbl-wrap" id="tbl-cat"></div><div class="pager" id="pg-cat"></div>
+  </div>
+ </section>
+
+ <!-- ============ DỰ BÁO: TỔNG QUAN ============ -->
+ <section class="page" id="p-forecast">
+  <div class="grid g4" id="kpi-fc"></div>
+  <div class="grid g21" style="margin-top:18px">
+   <div class="card"><h3>Dự báo và thực tế – tổng cửa hàng (12 tuần kiểm định)</h3><div class="sub" id="bt-sub"></div><div class="chart"><canvas id="c-bt"></canvas></div></div>
+   <div class="card"><h3>Dự báo 7 ngày tới</h3><div class="sub">Tổng số lượng của các mã A, B theo ngày.</div><div class="chart"><canvas id="c-next"></canvas></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+   <div class="card"><h3>Bảng xếp hạng mô hình</h3><div class="toolbar" style="margin-top:10px"><select id="lb-level"><option value="nhom3">Cấp nhóm hàng cấp 3</option><option value="ma_hang">Cấp mã hàng A, B</option></select>
+     <select id="lb-stage"><option value="cham">8 tuần chấm điểm</option><option value="chon">4 tuần chọn mô hình</option></select></div><div class="chart lg"><canvas id="c-lb"></canvas></div></div>
+   <div class="card"><h3>Mô hình “nhìn” vào đâu? (SHAP)</h3><div class="sub">|SHAP| trung bình của LightGBM cấp nhóm hàng.</div><div class="chart lg"><canvas id="c-shap"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Sai số theo cấp gộp</h3><div class="sub">WAPE theo tuần giảm mạnh khi gộp lên cấp cao hơn.</div><div id="tbl-capgop"></div><div class="note" id="kd-note" style="margin-top:12px"></div></div>
+ </section>
+
+ <!-- ============ DỰ BÁO: THEO SẢN PHẨM ============ -->
+ <section class="page" id="p-fcsku">
+  <div class="pick" id="fs-pick">
+   <button class="on" data-v="top"><b>Dự báo bán của top 50 mã</b><span>Số lượng dự kiến bán trong 7 ngày tới.</span></button>
+   <button data-v="risk"><b>Mã có nguy cơ hết hàng</b><span>Mã A, B nghi đang hết và lượng cần có cho tuần tới.</span></button>
+   <button data-v="up"><b>Mã dự báo tăng mạnh</b><span>Dự báo tuần tới cao hơn rõ so với 4 tuần gần nhất.</span></button>
+  </div>
+  <div class="hint">Bấm vào từng thẻ để chuyển đến bảng kết quả tương ứng.</div>
+  <div class="card">
+   <div class="toolbar"><h3 id="fs-title"></h3><input id="fs-q" placeholder="⌕ Tìm tên hoặc mã sản phẩm…" style="min-width:260px"/><select id="fs-seg"><option value="">Phân khúc</option></select><button class="btn ghost sm" id="fs-clear">Xoá lọc</button></div>
+   <div class="tbl-wrap" id="tbl-fs"></div><div class="pager" id="pg-fs"></div>
+  </div>
+ </section>
+
+ <!-- ============ DỰ BÁO: LỊCH SỬ ============ -->
+ <section class="page" id="p-fchist">
+  <div class="grid g4" id="kpi-hist"></div>
+  <div class="card" style="margin-top:18px"><h3>Vòng lặp tự đánh giá – sai số dự báo từng tuần (cấp mã hàng A, B)</h3><div class="sub">Mỗi lần chạy lưu dự báo 7 ngày; khi nạp dữ liệu mới, dự báo đó được đối chiếu với thực tế. Vượt ngưỡng (đường đỏ) → học lại mô hình. Nạp dữ liệu ở trang “Nạp dữ liệu &amp; học lại”.</div><div class="chart"><canvas id="c-loop"></canvas></div></div>
+  <div class="card" style="margin-top:18px"><h3>Nhật ký các lần đánh giá</h3><div class="sub">Mới nhất ở trên cùng.</div><div class="tbl-wrap" id="tbl-hist"></div></div>
+ </section>
+
+ <!-- ============ CẢNH BÁO ============ -->
+ <section class="page" id="p-alerts">
+  <div class="grid g4" id="kpi-alerts"></div>
+  <div class="card" style="margin-top:18px"><div class="toolbar"><h3>Danh sách cảnh báo</h3><select id="al-type"><option value="">Mọi loại cảnh báo</option></select></div><div class="tbl-wrap" id="tbl-alerts"></div><div class="pager" id="pg-al"></div></div>
+ </section>
+
+ <!-- ============ ĐỀ XUẤT NHẬP HÀNG ============ -->
+ <section class="page" id="p-order">
+  <div class="grid g4" id="kpi-order"></div>
+  <div class="note" style="margin-top:18px">Dữ liệu bán không có số tồn kho, nên đề xuất được tính từ nhu cầu: <b>lượng cần có cho 7 ngày tới = dự báo 7 ngày + tồn kho an toàn (SS)</b>. Khi đặt hàng, chỉ cần trừ phần hàng còn trên kệ và trong kho. Mã nghi đang hết hàng được xếp lên đầu.</div>
+  <div class="card" style="margin-top:18px">
+   <div class="toolbar"><h3>Danh sách đề xuất</h3><input id="od-q" placeholder="⌕ Tìm mã / tên…" style="min-width:220px"/>
+    <select id="od-pri"><option value="">Mọi mức ưu tiên</option><option value="1">Cao – nghi đang hết hàng</option><option value="2">Dự phòng đơn sỉ</option><option value="3">Hàng tươi – đặt ngắn ngày</option><option value="4">Theo dự báo</option></select>
+    <select id="od-abc"><option value="">Tất cả ABC</option><option>A</option><option>B</option></select></div>
+   <div class="tbl-wrap" id="tbl-order"></div><div class="pager" id="pg-order"></div>
+  </div>
+ </section>
+
+ <!-- ============ LỊCH SỬ XỬ LÝ ============ -->
+ <section class="page" id="p-handled">
+  <div class="grid g4" id="kpi-handled"></div>
+  <div class="card" style="margin-top:18px"><div class="toolbar"><h3>Lịch sử xử lý đề xuất</h3><select id="hd-f"><option value="">Mọi quyết định</option><option>Duyệt</option><option>Bỏ qua</option></select><button class="btn ghost sm" id="hd-clear">Xoá lịch sử</button></div>
+   <div class="tbl-wrap" id="tbl-handled"></div></div>
+ </section>
+
+ <!-- ============ BÁO CÁO CUỐI NGÀY ============ -->
+ <section class="page" id="p-daily">
+  <div class="grid g4" id="kpi-daily"></div>
+  <div class="grid g21" style="margin-top:18px">
+   <div class="card"><h3>Doanh thu theo khung giờ</h3><div class="sub">Bán lẻ + đơn lớn (nghìn đ). Đường: trung bình cùng thứ của 4 tuần trước.</div><div class="chart"><canvas id="c-hour"></canvas></div></div>
+   <div class="card"><h3>Tóm tắt cuối ngày</h3><div class="sub">Tự động sinh từ số liệu của ngày.</div><ul class="summary" id="daily-sum" style="padding-left:18px;margin:0"></ul></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Top 5 sản phẩm bán chạy trong ngày</h3><div class="sub">Xếp theo doanh thu.</div><div id="tbl-top5"></div></div>
+ </section>
+
+ <!-- ============ PHƯƠNG PHÁP ============ -->
+ <section class="page" id="p-method">
+  <div class="grid g2">
+   <div class="card"><h3>Mô phỏng 8 tuần các cách nhập hàng</h3><div class="sub">Mã A, B; có chuyển tồn giữa các tuần; hàng tươi dư cuối tuần bị huỷ.</div><div class="chart"><canvas id="c-sim"></canvas></div><div id="tbl-sim" style="margin-top:12px"></div></div>
+   <div class="card"><h3>Quy trình dữ liệu B01 → B07</h3><div class="sub">Mỗi bước là một tệp Python, chạy lại toàn bộ bằng một lệnh.</div>
+    <div class="flow" id="flow"></div>
+    <div class="note" style="margin-top:14px" id="method-note"></div></div>
+  </div>
+ </section>
+ </div>
 </div>
 <div class="modal-bg" id="modal"><div class="modal"><button class="close" onclick="closeModal()">Đóng ✕</button><div id="modal-body"></div></div></div>
 
@@ -235,85 +296,166 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 const D = JSON.parse(document.getElementById('payload').textContent);
 const fmt = (x, nd=0) => (x===null||x===undefined||isNaN(x)) ? '–' : Number(x).toLocaleString('vi-VN',{minimumFractionDigits:nd,maximumFractionDigits:nd});
-const pct = (x, nd=1) => (x===null||x===undefined||isNaN(x)) ? '–' : (x*100).toLocaleString('vi-VN',{minimumFractionDigits:nd,maximumFractionDigits:nd})+'%';
+const pct = (x, nd=1) => (x===null||x===undefined||isNaN(x)||!isFinite(x)) ? '–' : (x*100).toLocaleString('vi-VN',{minimumFractionDigits:nd,maximumFractionDigits:nd})+'%';
 const tr = x => fmt(x/1e6,1);
-const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dmy = s => String(s||'').slice(0,10).split('-').reverse().join('/');
+const dm = s => s.slice(8,10)+'/'+s.slice(5,7);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C = {blue:'#1d6fd8',aqua:'#5fb3e8',green:'#1652a8',orange:'#e0a21b',red:'#d64545',violet:'#6d5bd0',grey:'#b4c2d6',ink:'#13233f',light:'#bcd3f2'};
-if (window.Chart){Chart.defaults.locale='vi-VN';Chart.defaults.font.family="Montserrat, system-ui, sans-serif";Chart.defaults.font.size=11;Chart.defaults.color='#6b7a93';Chart.defaults.plugins.legend.labels.boxWidth=12;}
+if (window.Chart){Chart.defaults.locale='vi-VN';Chart.defaults.font.family="Montserrat, system-ui, sans-serif";Chart.defaults.font.size=11;Chart.defaults.font.weight=600;Chart.defaults.color='#6b7a93';Chart.defaults.plugins.legend.labels.boxWidth=12;}
 const charts = {};
 function chart(id, cfg){ if(!window.Chart) return; if(charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
 function kpi(ic, cls, v, l, d='', dcls=''){ return `<div class="card kpi"><div class="ic ${cls}">${ic}</div><div class="l">${l}</div><div class="v">${v}</div>${d?`<div class="d ${dcls}">${d}</div>`:''}</div>`; }
 function table(cols, rows, opts={}){
   const h = cols.map(c=>`<th class="${c.n?'n':''}">${c.t}</th>`).join('');
-  const b = rows.map((r,i)=>`<tr ${opts.click?`style="cursor:pointer" onclick="${opts.click}(${opts.idx?opts.idx(r):i})"`:''}>`+cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('');
+  const b = rows.length ? rows.map((r,i)=>`<tr ${opts.click?`style="cursor:pointer" onclick="${opts.click}(${opts.idx?opts.idx(r):i})"`:''}>`+cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r,i):esc(r[c.k])}</td>`).join('')+'</tr>').join('')
+    : `<tr><td colspan="${cols.length}" style="text-align:center;color:#8996ad;padding:28px">${opts.empty||'Không có dòng nào.'}</td></tr>`;
   return `<table><thead><tr>${h}</tr></thead><tbody>${b}</tbody></table>`;
 }
-function spark(vals, w=90, h=24){
+function spark(vals, w=90, h=24, col=C.blue){
   const mx = Math.max(...vals, 1); const st = w/(vals.length-1||1);
   const pts = vals.map((v,i)=>`${(i*st).toFixed(1)},${(h-2-(v/mx)*(h-4)).toFixed(1)}`).join(' ');
-  return `<svg class="spark" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${C.blue}" stroke-width="1.6"/></svg>`;
+  return `<svg class="spark" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6"/></svg>`;
 }
-function pager(el, page, total, size, cb){
-  const n = Math.max(1, Math.ceil(total/size));
-  el.innerHTML = `${fmt(total)} dòng · trang ${page+1}/${n} <button ${page<=0?'disabled':''} id="${el.id}-p">‹</button><button ${page>=n-1?'disabled':''} id="${el.id}-n">›</button>`;
-  el.querySelector(`#${el.id}-p`).onclick = ()=>cb(page-1); el.querySelector(`#${el.id}-n`).onclick = ()=>cb(page+1);
+function pager(el, page, total, size, cb, unit='dòng'){
+  const n = Math.max(1, Math.ceil(total/size)); const a = total? page*size+1 : 0, b = Math.min(total, (page+1)*size);
+  el.innerHTML = `${fmt(a)}–${fmt(b)} / ${fmt(total)} ${unit} <button ${page<=0?'disabled':''} data-d="-1">‹ Trước</button><span class="cur">${page+1}/${n}</span><button ${page>=n-1?'disabled':''} data-d="1">Tiếp ›</button>`;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>cb(page+(+b.dataset.d)));
 }
 function download(name, text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv'})); a.download=name; a.click(); }
 const toCSV = (cols, rows) => [cols.join(',')].concat(rows.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))).join('\n');
+const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 
-/* ------------------ điều hướng ------------------ */
-const PAGES = [
- {id:'overview', ico:'▦', t:'Tổng quan', e:'Tổng quan kinh doanh', s:'Doanh thu, lượng khách, cùng kỳ và giờ cao điểm của cửa hàng.'},
- {id:'analysis', ico:'◔', t:'Phân tích kinh doanh', e:'Phân tích chuyên sâu', s:'Ngành, biên lợi nhuận, giá vốn, ABC–XYZ, lễ Tết, giỏ hàng, mua sỉ'},
- {id:'catalog', ico:'⬡', t:'Danh mục & chính sách', e:'Chính sách tồn kho', s:'SS, ROP, EOQ, Min/Max cho từng mã A, B'},
- {id:'forecast', ico:'◈', t:'Dự báo AI', e:'Phân tích thông minh', s:'Kiểm định 12 mô hình, dự báo 7 ngày tới'},
- {id:'stock', ico:'▤', t:'Kiểm kho & nhập hàng', e:'Vận hành hàng hoá', s:'Nhập tồn thực tế → cảnh báo và đơn nhập đề xuất'},
- {id:'alerts', ico:'⚠', t:'Cảnh báo', e:'Giám sát thông minh', s:'Cảnh báo sinh từ dữ liệu bán', badge:()=>D.canh_bao.filter(a=>a.muc.startsWith('1')).length},
- {id:'method', ico:'⚙', t:'Mô phỏng & phương pháp', e:'Phương pháp', s:'Mô phỏng chính sách nhập hàng, quy trình dữ liệu'},
-];
-const nav = document.getElementById('nav');
-nav.innerHTML = PAGES.map(p=>`<button class="nav-button" data-page="${p.id}">${p.t}${p.badge?`<span class="badge-n">${p.badge()}</span>`:''}</button>`).join('');
-const rendered = {};
-function go(id){
-  const p = PAGES.find(x=>x.id===id) || PAGES[0];
-  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active', x.id==='p-'+p.id));
-  document.querySelectorAll('.nav-button').forEach(x=>x.classList.toggle('active', x.dataset.page===p.id));
-  document.getElementById('top-title').textContent = p.t; document.getElementById('top-sub').textContent = p.s; document.getElementById('p-eyebrow').textContent = p.e||'';
-  document.querySelector('.phead').style.display = p.id==='overview' ? 'none' : 'flex';
-  if(!rendered[p.id]){ RENDER[p.id](); rendered[p.id]=true; }
-  try{ localStorage.setItem('dp-page', p.id); }catch(e){}
-  window.scrollTo(0,0);
+/* ------------------ hình minh hoạ (vẽ bằng SVG, hoặc ảnh thật đặt trong app/assets) ------------------ */
+function rng(seed){ let s = seed; return () => (s = (s*16807) % 2147483647) / 2147483647; }
+const PROD = ['#e94b3c','#f2b632','#3aa655','#ffffff','#f47b20','#2f6fe0','#8e44ad','#f6d743','#1aa3a3','#d6336c','#7cc242','#ffe8c2'];
+function artSVG(kind, w, h, seed){
+  const R = rng(seed); const pick = a => a[Math.floor(R()*a.length)]; let s = '';
+  if(kind==='fresh'){
+    s += `<rect width="${w}" height="${h}" fill="#dfe9f5"/><rect y="0" width="${w}" height="${h*.22}" fill="#c4d6ec"/>`;
+    const rows = 3, bh = h*.78/rows;
+    for(let r=0;r<rows;r++){ const y0 = h*.22 + r*bh; s += `<rect x="0" y="${y0+bh*.72}" width="${w}" height="${bh*.28}" fill="#7a5a3a"/>`;
+      for(let x=10;x<w;x+= w/6){ const col = pick(['#e94b3c','#f47b20','#7cc242','#f6d743','#3aa655','#c0392b','#8e44ad']);
+        for(let k=0;k<26;k++){ const cx=x+R()*(w/6-24)+10, cy=y0+bh*.25+R()*bh*.45, rr=7+R()*9; s+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="${col}" stroke="#0002" stroke-width="1"/><circle cx="${(cx-rr/3).toFixed(1)}" cy="${(cy-rr/3).toFixed(1)}" r="${(rr/4).toFixed(1)}" fill="#fff6"/>`; }
+        s += `<rect x="${x+8}" y="${y0+bh*.74}" width="34" height="14" rx="3" fill="#fff"/>`; } }
+  } else if(kind==='fridge'){
+    s += `<rect width="${w}" height="${h}" fill="#1b2a44"/>`; const doors = 4, dw = w/doors;
+    for(let d=0; d<doors; d++){ const x0 = d*dw+8; s += `<rect x="${x0}" y="10" width="${dw-16}" height="${h-20}" rx="6" fill="#dfeaf7"/>`;
+      for(let r=0;r<5;r++){ const y1 = 18 + (r+1)*(h-36)/5; s += `<rect x="${x0}" y="${y1-4}" width="${dw-16}" height="4" fill="#9fb3cc"/>`;
+        for(let x=x0+6; x<x0+dw-28; x+=15+R()*6){ const bh=(h-36)/5*(.55+R()*.35), c=pick(PROD); s+=`<rect x="${x.toFixed(1)}" y="${(y1-4-bh).toFixed(1)}" width="11" height="${bh.toFixed(1)}" rx="4" fill="${c}"/><rect x="${(x+3).toFixed(1)}" y="${(y1-4-bh-5).toFixed(1)}" width="5" height="6" fill="${c}"/><rect x="${x.toFixed(1)}" y="${(y1-4-bh*.6).toFixed(1)}" width="11" height="${(bh*.22).toFixed(1)}" fill="#fff8"/>`; } }
+      s += `<path d="M${x0+dw*.15} 10 L${x0+dw*.45} 10 L${x0+dw*.05} ${h-10} L${x0} ${h-10}Z" fill="#fff" opacity=".18"/>`; }
+  } else {
+    s += `<defs><linearGradient id="wl${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f0fa"/><stop offset="1" stop-color="#c9d8ec"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#wl${seed})"/>`;
+    const rows = 4, rh = h/rows;
+    for(let r=0;r<rows;r++){ const yb = (r+1)*rh - 10;
+      for(let x=6; x<w-10;){ const t = R(), pw = t<.4? 22+R()*26 : t<.75? 14+R()*8 : 20+R()*14, ph = rh*(t<.4? .45+R()*.35 : t<.75? .6+R()*.3 : .35+R()*.25), c = pick(PROD);
+        if(t<.4){ s+=`<rect x="${x.toFixed(1)}" y="${(yb-ph).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="2" fill="${c}" stroke="#0002"/><rect x="${(x+3).toFixed(1)}" y="${(yb-ph*.62).toFixed(1)}" width="${(pw-6).toFixed(1)}" height="${(ph*.22).toFixed(1)}" fill="#fffc"/>`; }
+        else if(t<.75){ s+=`<rect x="${x.toFixed(1)}" y="${(yb-ph*.8).toFixed(1)}" width="${pw.toFixed(1)}" height="${(ph*.8).toFixed(1)}" rx="5" fill="${c}" stroke="#0002"/><rect x="${(x+pw*.3).toFixed(1)}" y="${(yb-ph).toFixed(1)}" width="${(pw*.4).toFixed(1)}" height="${(ph*.22).toFixed(1)}" rx="2" fill="${c}"/><rect x="${x.toFixed(1)}" y="${(yb-ph*.5).toFixed(1)}" width="${pw.toFixed(1)}" height="${(ph*.16).toFixed(1)}" fill="#fff9"/>`; }
+        else { s+=`<rect x="${x.toFixed(1)}" y="${(yb-ph).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(pw/3).toFixed(1)}" fill="${c}" stroke="#0002"/><rect x="${x.toFixed(1)}" y="${(yb-ph*.7).toFixed(1)}" width="${pw.toFixed(1)}" height="${(ph*.3).toFixed(1)}" fill="#fff8"/>`; }
+        x += pw + 2 + R()*3; }
+      s += `<rect x="0" y="${yb}" width="${w}" height="10" fill="#5d7392"/><rect x="0" y="${yb+10}" width="${w}" height="4" fill="#3d5170"/>`;
+      for(let x=20;x<w;x+=90+R()*40) s+=`<rect x="${x.toFixed(1)}" y="${yb+1}" width="30" height="8" rx="2" fill="#fff"/>`; }
+  }
+  return 'url("data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${s}</svg>`)+'")';
 }
-nav.onclick = e => { const b = e.target.closest('.nav-button'); if(b) go(b.dataset.page); };
-document.querySelectorAll('.tabs').forEach(tb => tb.onclick = e => {
-  const b = e.target.closest('.tab'); if(!b) return;
-  tb.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===b));
-  const sec = tb.parentElement; sec.querySelectorAll('.sub-page').forEach(x=>x.classList.toggle('active', x.id===b.dataset.sub));
-  SUB[b.dataset.sub] && !rendered[b.dataset.sub] && (SUB[b.dataset.sub](), rendered[b.dataset.sub]=true);
-});
-document.getElementById('data-range').textContent = `Dữ liệu cập nhật · ${D.meta.tu.split('-').reverse().join('/')} – ${D.meta.den.split('-').reverse().join('/')}`;
-document.getElementById('pill-model').textContent = 'Mô hình: ' + D.meta.mo_hinh_nhom3;
+const IMG = D.anh || {};
+const bg = (key, kind, w, h, seed) => IMG[key] ? `url("${IMG[key]}")` : artSVG(kind, w, h, seed);
+
+/* ------------------ điều hướng: một hàng + menu con ------------------ */
+const nAlert = D.canh_bao.filter(a=>a.muc.startsWith('1')).length;
+const PAGES = {
+ overview:{t:'Tổng quan', e:'Tổng quan kinh doanh', s:''},
+ catalog:{t:'Danh mục sản phẩm', e:'Chính sách tồn kho', s:'Dự báo 7 ngày, tồn kho an toàn (SS), điểm đặt hàng (ROP), EOQ và Min/Max cho từng mã A, B. Bấm vào một dòng để xem chi tiết.'},
+ analysis:{t:'Phân tích kinh doanh', e:'Phân tích chuyên sâu', s:'Ngành, biên lợi nhuận, giá vốn, ABC–XYZ, lễ Tết, giỏ hàng và mua sỉ.'},
+ forecast:{t:'Tổng quan dự báo', e:'Dự báo AI', s:'Kiểm định 12 mô hình trên 12 tuần trượt và dự báo 7 ngày tới.'},
+ fcsku:{t:'Dự báo theo sản phẩm', e:'Dự báo AI', s:'Chọn một trong ba nhóm đầu ra để xem bảng dữ liệu tương ứng.'},
+ fchist:{t:'Lịch sử dự báo', e:'Dự báo AI', s:'Dự báo đã lưu được đối chiếu với số bán thực tế mỗi lần nạp dữ liệu mới.'},
+ alerts:{t:'Cảnh báo tồn kho', e:'Giám sát thông minh', s:'Cảnh báo sinh tự động từ dữ liệu bán: nghi hết hàng, bán lỗ, dự phòng đơn sỉ, dịp lễ sắp tới.'},
+ order:{t:'Đề xuất nhập hàng', e:'Cảnh báo & nhập hàng', s:'Lượng hàng cần có cho 7 ngày tới của từng mã A, B – duyệt hoặc bỏ qua từng đề xuất.'},
+ handled:{t:'Lịch sử xử lý đề xuất', e:'Cảnh báo & nhập hàng', s:'Các đề xuất đã duyệt hoặc bỏ qua (lưu trong trình duyệt này).'},
+ daily:{t:'Báo cáo cuối ngày', e:'Báo cáo', s:'Chọn một ngày trong kỳ dữ liệu để xem doanh thu, hoá đơn, khung giờ và sản phẩm bán chạy.'},
+ method:{t:'Mô phỏng & phương pháp', e:'Phương pháp', s:'Mô phỏng chính sách nhập hàng và quy trình dữ liệu.'},
+};
+const NAV = [
+ {t:'Tổng quan', p:'overview'},
+ {t:'Danh mục sản phẩm', p:'catalog'},
+ {t:'Phân tích kinh doanh', items:[['Ngành & biên lợi nhuận','analysis','an-nganh'],['Giá vốn bất thường','analysis','an-gv'],['ABC – XYZ','analysis','an-abc'],['Lễ Tết','analysis','an-le'],['Giỏ hàng','analysis','an-gio'],['Mua sỉ','analysis','an-si']]},
+ {t:'Dự báo AI', items:[['Tổng quan dự báo','forecast'],['Dự báo theo sản phẩm','fcsku'],['Lịch sử dự báo','fchist']]},
+ {t:'Cảnh báo & nhập hàng', badge:nAlert, items:[['Cảnh báo tồn kho','alerts'],['Đề xuất nhập hàng','order'],['Lịch sử xử lý đề xuất','handled']]},
+ {t:'Báo cáo cuối ngày', p:'daily'},
+ {t:'Phương pháp', p:'method'},
+];
+const nav = document.getElementById('nav'), dd = document.getElementById('dd');
+nav.innerHTML = NAV.map((n,i)=>`<button class="nav-button" data-i="${i}">${n.t}${n.badge?`<span class="badge-n">${n.badge}</span>`:''}${n.items?'<span class="caret">⌄</span>':''}</button>`).join('');
+let ddOpen = -1;
+function closeDD(){ dd.classList.remove('open'); ddOpen = -1; }
+function openDD(i, btn){
+  const n = NAV[i]; const r = btn.getBoundingClientRect(); ddOpen = i;
+  dd.innerHTML = n.items.map(it=>`<button data-p="${it[1]}" data-s="${it[2]||''}" class="${cur.p===it[1]&&(!it[2]||cur.s===it[2])?'on':''}">${it[0]}</button>`).join('');
+  dd.style.left = Math.min(r.left, innerWidth-250)+'px'; dd.style.top = (r.bottom+8)+'px'; dd.classList.add('open');
+}
+nav.addEventListener('click', e=>{ const b = e.target.closest('.nav-button'); if(!b) return; const i = +b.dataset.i, n = NAV[i];
+  if(n.items){ ddOpen===i ? closeDD() : openDD(i, b); } else { closeDD(); go(n.p); } });
+dd.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; closeDD(); go(b.dataset.p, b.dataset.s); });
+document.addEventListener('click', e=>{ if(!e.target.closest('.nav') && !e.target.closest('.dd')) closeDD(); });
+nav.addEventListener('scroll', closeDD); window.addEventListener('resize', closeDD); window.addEventListener('scroll', closeDD, {passive:true});
+const cur = {p:'overview', s:''}; const rendered = {};
+function showSub(s){
+  const sec = document.getElementById('p-analysis');
+  sec.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.sub===s));
+  sec.querySelectorAll('.sub-page').forEach(x=>x.classList.toggle('active', x.id===s));
+  if(SUB[s] && !rendered[s]){ SUB[s](); rendered[s]=true; }
+}
+function go(id, sub){
+  if(!PAGES[id]) id = 'overview'; const p = PAGES[id]; cur.p = id; cur.s = sub||'';
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active', x.id==='p-'+id));
+  document.querySelectorAll('.nav-button').forEach(b=>{ const n = NAV[+b.dataset.i]; b.classList.toggle('active', n.p===id || !!(n.items && n.items.some(it=>it[1]===id))); });
+  document.getElementById('top-title').textContent = p.t; document.getElementById('top-sub').textContent = p.s; document.getElementById('p-eyebrow').textContent = p.e;
+  document.querySelector('.phead').style.display = id==='overview' ? 'none' : 'flex';
+  document.getElementById('p-actions').innerHTML = '';
+  if(!rendered[id]){ RENDER[id](); rendered[id]=true; }
+  ACTIONS[id] && ACTIONS[id]();
+  if(id==='analysis') showSub(sub || document.querySelector('#p-analysis .tab.active').dataset.sub);
+  if(id==='order') renderOrder(0); if(id==='handled') renderHandled(); if(id==='overview') drawQA(0);
+  store.set('dp-page', id); window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs').forEach(tb => tb.onclick = e => { const b = e.target.closest('.tab'); if(b) showSub(b.dataset.sub); });
+document.getElementById('data-range').textContent = `Dữ liệu cập nhật · ${dmy(D.meta.tu)} – ${dmy(D.meta.den)}`;
 document.getElementById('today').textContent = new Date().toLocaleDateString('vi-VN',{weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}).replace(/^./,c=>c.toUpperCase());
-document.getElementById('hero-find').onclick = ()=>{ go('catalog'); document.getElementById('cat-q').value = document.getElementById('hero-q').value; renderCat(0); };
+function searchProduct(q){ go('catalog'); document.getElementById('cat-q').value = q; renderCat(0); }
+document.getElementById('hero-find').onclick = ()=> searchProduct(document.getElementById('hero-q').value);
 document.getElementById('hero-q').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('hero-find').click(); });
-(document.getElementById('global-search')||{addEventListener(){}}).addEventListener('keydown', e => { if(e.key==='Enter'){ go('catalog'); document.getElementById('cat-q').value = e.target.value; renderCat(0); } });
 
 /* ------------------ TỔNG QUAN ------------------ */
+const AL = {NGHI_DANG_HET_HANG:['Nghi đang hết hàng','t-red','⛔','r'], BAN_LO_30_NGAY:['Bán lỗ 30 ngày','t-orange','↘','o'], DU_PHONG_DON_SI:['Dự phòng đơn sỉ','t-blue','📦','b'], DIP_LE_SAP_TOI:['Dịp lễ sắp tới','t-green','🎉','g']};
+function drawQA(p){
+  const A = D.canh_bao, n = Math.ceil(A.length/5); p = Math.max(0, Math.min(p, n-1));
+  document.getElementById('quick-alerts').innerHTML = A.slice(p*5, p*5+5).map(a=>{ const t = AL[a.loai];
+    return `<div class="alert-row"><div class="ai ic ${t[3]}">${t[2]}</div><div class="nm"><b title="${esc(a.ten)}">${esc(a.ten)}</b><small>${esc(a.ma_hang||'')}${a.abc?' · nhóm '+a.abc:''}</small></div><span class="tag ${t[1]}">${t[0]}</span></div>`; }).join('');
+  pager(document.getElementById('pg-qa'), p, A.length, 5, drawQA, 'cảnh báo');
+}
 function renderOverview(){
   const t = D.kpi.tong_quan, k = D.kpi.kenh, ck = D.kpi.cung_ky;
-  document.getElementById('hero-stats').innerHTML = [[fmt(t.so_hoa_don),'hoá đơn'],[fmt(t.so_ma_hang),'mã hàng'],[fmt(D.san_pham.length),'mã có chính sách tồn kho'],[D.ngay_du_bao[0].split('-').reverse().slice(0,2).join('/')+' → '+D.ngay_du_bao[6].split('-').reverse().slice(0,2).join('/'),'kỳ dự báo']]
-    .map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  document.getElementById('features').innerHTML = [
-    ['01','Dự báo bán của 1.581 mã A, B','Nhu cầu 7 ngày tới, độ biến động σ, Min/Max','catalog'],
-    ['02','Mã hàng có nguy cơ hết hàng','Cảnh báo từ dữ liệu bán và màn hình kiểm kho','alerts'],
-    ['03','Giá vốn bất thường & nhóm bán lỗ','Rà giá vốn, điều chỉnh giá bán','analysis'],
-    ['04','Nạp dữ liệu mới & học lại mô hình','Vòng lặp tự đánh giá sai số hằng tuần','forecast']]
-    .map(f=>`<div class="feat"><div class="no">${f[0]}</div><div><b>${f[1]}</b><small>${f[2]}</small></div><a onclick="go('${f[3]}')">Xem →</a></div>`).join('');
+  document.getElementById('hero').style.backgroundImage = bg('hero','shelf',1400,560,7);
+  document.getElementById('img-welcome').style.backgroundImage = bg('welcome','fridge',700,380,11);
+  document.getElementById('welcome-p').textContent = `Nền tảng phân tích tập trung cho cửa hàng: từ ${fmt(t.so_hoa_don)} hoá đơn và ${fmt(t.so_ma_hang)} mã hàng (${dmy(D.meta.tu)} – ${dmy(D.meta.den)}), hệ thống làm sạch dữ liệu, phân tích kinh doanh, dự báo nhu cầu cho ${fmt(D.san_pham.length)} mã A, B và đề xuất lượng hàng cần nhập – mọi thao tác nằm trong một giao diện.`;
+  const F = [['f1','shelf',3,'Dự báo nhu cầu bằng AI',`Dự báo 7 ngày tới cho ${fmt(D.san_pham.length)} mã A, B bằng ${D.meta.mo_hinh_ma_hang}, kèm tồn kho an toàn và Min/Max.`,'Xem dự báo →','fcsku'],
+             ['f2','fridge',5,'Cảnh báo & đề xuất nhập hàng',`${fmt(nAlert)} mã nghi đang hết hàng; lượng cần có cho tuần tới được tính sẵn – chỉ việc duyệt hoặc bỏ qua.`,'Xem đề xuất →','order'],
+             ['f3','fresh',9,'Báo cáo cuối ngày','Doanh thu, số hoá đơn, khung giờ bán chạy và top 5 sản phẩm của bất kỳ ngày nào trong kỳ dữ liệu.','Xem báo cáo →','daily']];
+  document.getElementById('features').innerHTML = F.map(f=>`<div class="fcard"><div class="img" style='background-image:${bg(f[0],f[1],600,300,f[2])}'></div><div class="bd"><h3>${f[3]}</h3><p>${f[4]}</p><button class="btn sm" onclick="go('${f[6]}')">${f[5]}</button></div></div>`).join('');
   document.getElementById('kpi-overview').innerHTML =
     kpi('₫','b', fmt(t.doanh_thu/1e9,2)+' tỷ', 'Doanh thu thuần cả kỳ', `${fmt(t.dt_ngay_mo/1e6,1)} triệu đ / ngày mở cửa`) +
-    kpi('%','g', pct(t.bien_ln), 'Biên lợi nhuận gộp', `Nếu sửa giá vốn nghi sai: ${pct(D.kpi.tang_gia_von.bien_neu_bo_nghi)}`,'up') +
+    kpi('%','g', pct(t.bien_ln), 'Biên lợi nhuận gộp', `Nếu sửa giá vốn nghi sai: ${pct(D.kpi.tang_gia_von.bien_neu_bo_nghi)}`) +
     kpi('🧾','o', fmt(t.hd_ngay_mo,0), 'Hoá đơn bán lẻ / ngày', `${pct(ck['Hoá đơn bán lẻ / ngày'])} so với cùng kỳ`, ck['Hoá đơn bán lẻ / ngày']<0?'down':'up') +
-    kpi('📦','v', pct(k.DON_LON.ty_trong_dt), 'Doanh thu từ đơn lớn', `${pct(k.DON_LON.ty_trong_hd)} số hoá đơn · biên ${pct(k.DON_LON.bien_ln)}`);
+    kpi('⚠','r', fmt(nAlert), 'Mã nghi đang hết hàng', `${fmt(D.canh_bao.length)} cảnh báo đang mở`);
+  const rev = n => { const d = D.ngay.slice(-n);
+    document.getElementById('rev-sub').textContent = `${n} ngày cuối kỳ dữ liệu (${dm(d[0].ngay)} – ${dm(d[d.length-1].ngay)}), triệu đ`;
+    chart('c-rev', {type:'bar', data:{labels:d.map(r=>dm(r.ngay)), datasets:[
+      {label:'Bán lẻ', data:d.map(r=>r.dt_BAN_LE/1e6), backgroundColor:C.blue, stack:'s', borderRadius:6},
+      {label:'Đơn lớn', data:d.map(r=>r.dt_DON_LON/1e6), backgroundColor:C.light, stack:'s', borderRadius:6}]},
+      options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, scales:{x:{grid:{display:false}}, y:{stacked:true}}}}); };
+  document.getElementById('rev-seg').onclick = e=>{ const b = e.target.closest('button'); if(!b) return; document.querySelectorAll('#rev-seg button').forEach(x=>x.classList.toggle('on', x===b)); rev(+b.dataset.n); };
+  rev(7); drawQA(0);
   const m = D.thang;
   chart('c-month', {type:'bar', data:{labels:m.map(r=>r.thang.slice(5)+'/'+r.thang.slice(2,4)), datasets:[
     {label:'Bán lẻ', data:m.map(r=>r.dt_le_ngay/1e6), backgroundColor:C.blue, stack:'s', borderRadius:4},
@@ -323,10 +465,6 @@ function renderOverview(){
   document.getElementById('yoy').innerHTML = table([{t:'Chỉ tiêu',k:'Chỉ tiêu'},{t:'2025',n:1,f:r=>fmt(r['15/07–02/08/2025'],1)},{t:'2026',n:1,f:r=>fmt(r['15/07–02/08/2026'],1)},
     {t:'Thay đổi',n:1,f:r=>`<span class="${r['Thay đổi']<0?'down':'up'}">${pct(r['Thay đổi'])}</span>`}], D.cung_ky) +
     `<div class="note" style="margin-top:12px">Doanh thu giảm vì <b>ít khách hơn</b> (hoá đơn/ngày giảm) chứ không phải khách mua ít đi (giá trị mỗi hoá đơn tăng). Đơn lớn tăng mạnh.</div>`;
-  const d = D.ngay.slice(-90); const ma = d.map((r,i)=>{const w=d.slice(Math.max(0,i-6),i+1).filter(x=>x.mo_cua); return w.reduce((s,x)=>s+x.dt_BAN_LE,0)/Math.max(1,w.length)/1e6;});
-  chart('c-daily', {type:'bar', data:{labels:d.map(r=>r.ngay.slice(8)+'/'+r.ngay.slice(5,7)), datasets:[
-    {label:'Doanh thu bán lẻ', data:d.map(r=>r.dt_BAN_LE/1e6), backgroundColor:'#bcd3f2', borderRadius:3},
-    {label:'TB 7 ngày', data:ma, type:'line', borderColor:C.blue, pointRadius:0, tension:.3}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{title:{display:true,text:'Triệu đ'}}}}});
   const H = D.heat, mx = Math.max(...H.z.flat());
   document.getElementById('heat').innerHTML = '<table class="heat"><tr><td></td>'+H.gio.map(g=>`<td style="color:#7a88a3">${g}h</td>`).join('')+'</tr>'+
     H.z.map((row,i)=>`<tr><td style="font-weight:700">${H.thu[i]}</td>`+row.map(v=>{const a=v/mx; return `<td style="background:rgba(29,111,216,${(0.08+0.85*a).toFixed(2)});color:${a>.55?'#fff':'#13233f'}">${fmt(v)}</td>`;}).join('')+'</tr>').join('')+'</table>';
@@ -354,13 +492,13 @@ const SUB = {
   const A = D.abcxyz, L = ['A','B','C'], X = ['X (đều)','Y (dao động)','Z (thất thường)'];
   const mx = Math.max(...A.ty_trong.flat());
   document.getElementById('abc-matrix').innerHTML = '<table class="heat"><tr><td></td>'+X.map(x=>`<td style="font-weight:700">${x}</td>`).join('')+'</tr>'+
-    L.map((l,i)=>`<tr><td style="font-weight:800">${l}</td>`+A.so_ma[i].map((v,j)=>{const a=A.ty_trong[i][j]/mx; return `<td style="padding:18px 6px;background:rgba(217,162,27,${(0.06+0.85*a).toFixed(2)});color:${a>.5?'#fff':'#132440'}"><b>${fmt(v)} mã</b><br>${pct(A.ty_trong[i][j])} DT</td>`;}).join('')+'</tr>').join('')+'</table>'+
+    L.map((l,i)=>`<tr><td style="font-weight:800">${l}</td>`+A.so_ma[i].map((v,j)=>{const a=A.ty_trong[i][j]/mx; return `<td style="padding:18px 6px;background:rgba(29,111,216,${(0.06+0.85*a).toFixed(2)});color:${a>.5?'#fff':'#132440'}"><b>${fmt(v)} mã</b><br>${pct(A.ty_trong[i][j])} DT</td>`;}).join('')+'</tr>').join('')+'</table>'+
     `<div class="note" style="margin-top:12px">Chỉ ${A.so_ma[0][0]} mã thuộc ô AX. Phần lớn doanh thu nằm ở AZ: nhu cầu từng mã biến động mạnh → lập kế hoạch ở cấp nhóm hàng và giữ tồn kho an toàn.</div>`;
   document.getElementById('tbl-abc').innerHTML = table([{t:'Nhóm',f:r=>`<span class="tag t-${r.abc}">${r.abc}</span>`},{t:'Số mã',n:1,f:r=>fmt(r.so_ma)},{t:'Tỷ trọng mã',n:1,f:r=>pct(r.ty_trong_ma)},{t:'Tỷ trọng DT',n:1,f:r=>pct(r.ty_trong_dt)},{t:'TV % ngày có bán',n:1,f:r=>pct(r.ngay_tv)}], A.abc);
  },
  'an-le': () => {
   const l = [...D.le].sort((a,b)=>a.he_so_sl-b.he_so_sl);
-  chart('c-le', {type:'bar', data:{labels:l.map(r=>`${r.ten_dip} (${r.ngay_le.slice(8)}/${r.ngay_le.slice(5,7)})`), datasets:[
+  chart('c-le', {type:'bar', data:{labels:l.map(r=>`${r.ten_dip} (${dm(r.ngay_le)})`), datasets:[
     {label:'Hệ số số lượng', data:l.map(r=>r.he_so_sl), backgroundColor:l.map(r=>r.he_so_sl>=1?C.green:C.red), borderRadius:4},
     {label:'Hệ số dùng cho dự báo (co về 1)', data:l.map(r=>r.he_so_sl_co), backgroundColor:'#dbe6f7', borderRadius:4}]},
     options:{indexAxis:'y', maintainAspectRatio:false, scales:{x:{min:0.5}}}});
@@ -369,10 +507,11 @@ const SUB = {
  'an-gio': () => { document.getElementById('tbl-luat').innerHTML = table([{t:'Nếu mua (A)',k:'A'},{t:'Thì hay mua (B)',k:'B'},{t:'Số HĐ',n:1,f:r=>fmt(r.so_hd)},{t:'Hỗ trợ',n:1,f:r=>pct(r.support,2)},{t:'Tin cậy',n:1,f:r=>pct(r.confidence)},{t:'Lift',n:1,f:r=>fmt(r.lift,2)}], D.luat); },
  'an-si': () => { document.getElementById('tbl-si').innerHTML = table([{t:'Mã hàng',k:'ten'},{t:'Nhóm',k:'nhom2'},{t:'Số lần',n:1,f:r=>fmt(r.so_lan)},{t:'Số tháng',n:1,f:r=>fmt(r.so_thang)},{t:'SL TV/lần',n:1,f:r=>fmt(r.sl_tv)},{t:'% SL qua sỉ',n:1,f:r=>pct(r.ty_le_qua_si)},{t:'Dự phòng',n:1,f:r=>`<b>${fmt(r.du_phong)}</b>`}], D.mua_si); },
 };
-function renderAnalysis(){ SUB['an-nganh'](); rendered['an-nganh']=true; }
+function renderAnalysis(){}
 
 /* ------------------ DANH MỤC ------------------ */
 const SP = D.san_pham; let catPage = 0;
+const SPI = Object.fromEntries(SP.map((r,i)=>[r.ma_hang, i]));
 function catFiltered(){
   const q = document.getElementById('cat-q').value.trim().toLowerCase(), a = document.getElementById('cat-abc').value, g = document.getElementById('cat-nganh').value, s = document.getElementById('cat-sort').value;
   return SP.filter(r=>(!q || r.ma_hang.toLowerCase().includes(q) || (r.ten||'').toLowerCase().includes(q)) && (!a || r.abc===a) && (!g || r.nganh===g)).sort((x,y)=>y[s]-x[s]);
@@ -381,10 +520,10 @@ function renderCat(p){
   const rows = catFiltered(); catPage = Math.max(0, Math.min(p, Math.ceil(rows.length/25)-1));
   const page = rows.slice(catPage*25, catPage*25+25);
   document.getElementById('tbl-cat').innerHTML = table([
-   {t:'Mã',k:'ma_hang'},{t:'Tên hàng',f:r=>`<b>${esc(r.ten)}</b><br><small style="color:#71809c">${esc(r.nhom3)}</small>`},{t:'Nhóm',f:r=>`<span class="tag t-${r.abc}">${r.abc}${r.xyz}</span>${r.hang_tuoi?' <span class="tag t-orange">tươi</span>':''}`},
+   {t:'Sản phẩm / Mã',f:r=>`<b>${esc(r.ten)}</b><br><small>${esc(r.ma_hang)} · ${esc(r.nhom3)}</small>`},{t:'Phân khúc',f:r=>`<span class="tag t-${r.abc}">${r.abc}${r.xyz}</span>${r.hang_tuoi?' <span class="tag t-orange">tươi</span>':''}`},
    {t:'Bán 8 tuần',f:r=>spark(r.ban_8_tuan)},{t:'Dự báo 7 ngày',n:1,f:r=>fmt(r.du_bao_7_ngay,1)},{t:'σ ngày',n:1,f:r=>fmt(r.sigma_ngay,2)},
-   {t:'SS',n:1,f:r=>fmt(r.SS)},{t:'ROP = Min',n:1,f:r=>fmt(r.ROP)},{t:'EOQ',n:1,f:r=>fmt(r.EOQ)},{t:'Max',n:1,f:r=>`<b>${fmt(r.Max)}</b>`}], page, {click:'openSku', idx:r=>SP.indexOf(r)});
-  pager(document.getElementById('pg-cat'), catPage, rows.length, 25, renderCat);
+   {t:'SS',n:1,f:r=>fmt(r.SS)},{t:'ROP = Min',n:1,f:r=>fmt(r.ROP)},{t:'EOQ',n:1,f:r=>fmt(r.EOQ)},{t:'Max',n:1,f:r=>`<b>${fmt(r.Max)}</b>`}], page, {click:'openSku', idx:r=>SPI[r.ma_hang], empty:'Không tìm thấy sản phẩm phù hợp.'});
+  pager(document.getElementById('pg-cat'), catPage, rows.length, 25, renderCat, 'sản phẩm');
 }
 function renderCatalog(){
   const A = SP.filter(r=>r.abc==='A'), vonSS = SP.reduce((s,r)=>s+r.SS*r.gia_von,0), vonMax = SP.reduce((s,r)=>s+r.Max*r.gia_von,0);
@@ -394,26 +533,25 @@ function renderCatalog(){
     kpi('🥛','r', fmt(SP.filter(r=>r.hang_tuoi).length), 'Mã hàng tươi', 'Max ≤ 7 ngày bán');
   const sel = document.getElementById('cat-nganh'); [...new Set(SP.map(r=>r.nganh))].sort().forEach(n=>sel.insertAdjacentHTML('beforeend',`<option>${esc(n)}</option>`));
   ['cat-q','cat-abc','cat-nganh','cat-sort'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderCat(0)));
-  document.getElementById('cat-export').onclick = ()=>download('chinh_sach_ton_kho.csv', toCSV(['ma_hang','ten','abc','xyz','du_bao_7_ngay','sigma_ngay','SS','ROP','EOQ','Min','Max'], catFiltered()));
   renderCat(0);
 }
 function openSku(i){
-  const r = SP[i]; const days = D.ngay_du_bao.map(d=>d.slice(8)+'/'+d.slice(5,7));
-  document.getElementById('modal-body').innerHTML = `<h3>${esc(r.ten)}</h3><div style="color:#71809c">${esc(r.ma_hang)} · ${esc(r.nganh)} › ${esc(r.nhom3)} · <span class="tag t-${r.abc}">${r.abc}${r.xyz}</span></div>
+  const r = SP[i]; const days = D.ngay_du_bao.map(dm);
+  document.getElementById('modal-body').innerHTML = `<h3>${esc(r.ten)}</h3><div style="color:#71809c;font-size:13px">${esc(r.ma_hang)} · ${esc(r.nganh)} › ${esc(r.nhom3)} · <span class="tag t-${r.abc}">${r.abc}${r.xyz}</span></div>
    <div class="kv"><div><small>Dự báo 7 ngày</small><b>${fmt(r.du_bao_7_ngay,1)}</b></div><div><small>Tồn kho an toàn</small><b>${fmt(r.SS)}</b></div><div><small>Min (ROP) / Max</small><b>${fmt(r.Min)} / ${fmt(r.Max)}</b></div><div><small>EOQ · chu kỳ đặt</small><b>${fmt(r.EOQ)} · ${fmt(r.chu_ky_dat_ngay)} ngày</b></div></div>
    <div class="grid g2"><div><b>Bán 8 tuần gần nhất</b><div class="chart sm"><canvas id="m-hist"></canvas></div></div><div><b>Dự báo 7 ngày tới</b><div class="chart sm"><canvas id="m-fc"></canvas></div></div></div>
    <div class="note" style="margin-top:12px">Giá bán ${fmt(r.gia_ban)} đ · giá vốn ${fmt(r.gia_von)} đ · mức phục vụ ${pct(r.muc_phuc_vu,0)}. SS = Z·σ·√L với σ = ${fmt(r.sigma_ngay,2)} sp/ngày.</div>`;
   document.getElementById('modal').classList.add('open');
   chart('m-hist', {type:'bar', data:{labels:D.tuan_8, datasets:[{data:r.ban_8_tuan, backgroundColor:C.blue, borderRadius:4}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
-  chart('m-fc', {type:'line', data:{labels:days, datasets:[{data:r.du_bao_ngay, borderColor:C.violet, backgroundColor:'#7c3aed22', fill:true, tension:.3}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
+  chart('m-fc', {type:'line', data:{labels:days, datasets:[{data:r.du_bao_ngay, borderColor:C.violet, backgroundColor:'#6d5bd022', fill:true, tension:.3}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
 }
 function closeModal(){ document.getElementById('modal').classList.remove('open'); }
 document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 
-/* ------------------ DỰ BÁO ------------------ */
+/* ------------------ DỰ BÁO: TỔNG QUAN ------------------ */
 const TEN = {};
+D.diem_nhom3.concat(D.diem_ma_hang).forEach(r=>TEN[r.mo_hinh]=r.ten);
 function renderForecast(){
-  D.diem_nhom3.concat(D.diem_ma_hang).forEach(r=>TEN[r.mo_hinh]=r.ten);
   const cham = D.diem_nhom3.filter(r=>r.giai_doan==='cham'); const best = cham.find(r=>r.ten===D.meta.mo_hinh_nhom3) || cham[0]; const ma28 = cham.find(r=>r.mo_hinh==='MA28');
   const tot7 = SP.reduce((s,r)=>s+r.du_bao_7_ngay,0);
   document.getElementById('kpi-fc').innerHTML = kpi('✦','v', D.meta.mo_hinh_nhom3.replace('LightGBM toàn cục','LightGBM'), 'Mô hình chọn – cấp nhóm hàng') +
@@ -421,17 +559,17 @@ function renderForecast(){
     kpi('±','o', pct(best.Bias), 'Độ lệch (bias)', 'Dương = dự báo cao hơn thực tế') +
     kpi('📈','g', fmt(tot7), 'Sản phẩm dự báo bán 7 ngày tới', 'Tổng các mã A, B');
   const s = D.backtest.chuoi;
-  document.getElementById('bt-sub').textContent = `Bên phải đường đứt (từ ${D.backtest.goc_cham.split('-').reverse().join('/')}) là 8 tuần chấm điểm – không dùng để chọn mô hình.`;
-  chart('c-bt', {type:'line', data:{labels:s.map(r=>r.ngay.slice(8)+'/'+r.ngay.slice(5,7)), datasets:[
+  document.getElementById('bt-sub').textContent = `Bên phải đường đứt (từ ${dmy(D.backtest.goc_cham)}) là 8 tuần chấm điểm – không dùng để chọn mô hình.`;
+  chart('c-bt', {type:'line', data:{labels:s.map(r=>dm(r.ngay)), datasets:[
     {label:'Thực tế', data:s.map(r=>r.y), borderColor:C.ink, pointRadius:0, borderWidth:1.6},
     {label:D.meta.mo_hinh_nhom3, data:s.map(r=>r.mo_hinh), borderColor:C.red, pointRadius:0, borderWidth:1.6},
     {label:'TB 28 ngày (cách nhẩm)', data:s.map(r=>r.MA28), borderColor:C.orange, borderDash:[5,4], pointRadius:0, borderWidth:1.2}]},
     options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, scales:{y:{title:{display:true,text:'Số lượng bán lẻ / ngày'}}}},
     plugins:[{id:'vline', afterDraw(c){ const i = s.findIndex(r=>r.ngay>D.backtest.goc_cham); if(i<0) return; const x=c.scales.x.getPixelForValue(i), a=c.chartArea, g=c.ctx;
       g.save(); g.setLineDash([5,4]); g.strokeStyle='#9aa6be'; g.beginPath(); g.moveTo(x,a.top); g.lineTo(x,a.bottom); g.stroke();
-      g.setLineDash([]); g.fillStyle='#71809c'; g.font='11px Montserrat'; g.fillText('← chọn | chấm điểm →', x-62, a.top+12); g.restore(); }}]});
+      g.setLineDash([]); g.fillStyle='#71809c'; g.font='600 11px Montserrat'; g.fillText('← chọn | chấm điểm →', x-62, a.top+12); g.restore(); }}]});
   const byDay = D.ngay_du_bao.map((d,i)=>SP.reduce((s,r)=>s+(r.du_bao_ngay[i]||0),0));
-  chart('c-next', {type:'bar', data:{labels:D.ngay_du_bao.map(d=>d.slice(8)+'/'+d.slice(5,7)), datasets:[{data:byDay, backgroundColor:C.blue, borderRadius:10}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
+  chart('c-next', {type:'bar', data:{labels:D.ngay_du_bao.map(dm), datasets:[{data:byDay, backgroundColor:C.blue, borderRadius:10}]}, options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
   const lb = () => { const lv = document.getElementById('lb-level').value, st = document.getElementById('lb-stage').value;
     const rows = D['diem_'+lv].filter(r=>r.giai_doan===st).sort((a,b)=>a.WAPE_tuan-b.WAPE_tuan); const chosen = lv==='nhom3'?D.meta.mo_hinh_nhom3:D.meta.mo_hinh_ma_hang;
     chart('c-lb', {type:'bar', data:{labels:rows.map(r=>r.ten), datasets:[{label:'WAPE tuần (%)', data:rows.map(r=>r.WAPE_tuan*100), borderRadius:4,
@@ -443,80 +581,170 @@ function renderForecast(){
   const cg = D.cap_gop, caps = ['Nhóm cấp 3','Ngành hàng','Toàn cửa hàng'], ms = [...new Set(cg.map(r=>r.mo_hinh))];
   document.getElementById('tbl-capgop').innerHTML = table([{t:'Cấp gộp',k:'cap'}].concat(ms.map(m=>({t:TEN[m]||m, n:1, f:r=>pct(r[m])}))),
     caps.map(c=>Object.assign({cap:c}, ...cg.filter(r=>r.cap===c).map(r=>({[r.mo_hinh]:r.WAPE_tuan})))));
-  const ls = D.lich_su || [], ref = (D.diem_ma_hang.find(r=>r.giai_doan==='cham' && r.ten===D.meta.mo_hinh_ma_hang)||{}).WAPE_tuan;
-  chart('c-loop', {type:'bar', data:{labels:ls.map(r=>(r.tu||'').slice(8)+'/'+(r.tu||'').slice(5,7)), datasets:[
-    {label:'WAPE tuần (%)', data:ls.map(r=>r.WAPE_tuan*100), borderRadius:4, backgroundColor:ls.map(r=>(r.nguon||'').startsWith('Dự báo thật')?C.orange:'#bcd3f2')},
-    {label:'Độ lệch (%)', data:ls.map(r=>r.Bias*100), type:'line', borderColor:C.orange, backgroundColor:C.orange, tension:.3},
-    {label:'Ngưỡng học lại (1,2 × mức kiểm định)', data:ls.map(()=>ref?ref*120:null), type:'line', borderColor:C.red, borderDash:[5,4], pointRadius:0}]},
-    options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{afterLabel:c=>ls[c.dataIndex].nguon}}}}});
   const kd = D.kiem_dinh;
   document.getElementById('kd-note').innerHTML = `Kiểm định so với cách nhẩm TB28: Wilcoxon trên ${kd.so_chuoi} nhóm hàng p = ${fmt(kd.wilcoxon_p,3)}; Diebold–Mariano trên ${kd.so_ngay_dm} ngày p = ${fmt(kd.dm_p,3)} → ưu thế <b>chưa có ý nghĩa thống kê</b> ở mức 5%. Giá trị lớn nhất đến từ chính sách tồn kho dựa trên độ bất định của dự báo.`;
 }
 
-/* ------------------ KIỂM KHO ------------------ */
-const LEVELS = {'1-DA_HET_HANG':['Đã hết hàng','t-red'],'2-SAP_HET_7_NGAY':['Sắp hết trong 7 ngày','t-orange'],'3-CHAM_MUC_TOI_THIEU':['Chạm mức tối thiểu','t-yellow'],'5-TON_QUA_NHIEU':['Tồn quá nhiều','t-blue'],'6-BINH_THUONG':['Bình thường','t-green'],'0-CHUA_NHAP':['Chưa nhập tồn','t-grey']};
-let STOCK = {}; try{ STOCK = JSON.parse(localStorage.getItem('dp-stock')||'{}'); }catch(e){}
-const saveStock = () => { try{ localStorage.setItem('dp-stock', JSON.stringify(STOCK)); }catch(e){} };
-function evalSku(r){
-  const s = STOCK[r.ma_hang]; if(!s || s.ton===''||s.ton===undefined) return {lv:'0-CHUA_NHAP'};
-  const ton = +s.ton, ve = +(s.ve||0), kd = ton+ve, days = r.d>0 ? ton/r.d : Infinity;
-  let lv = '6-BINH_THUONG';
-  if(ton<=0 && r.d>0) lv='1-DA_HET_HANG'; else if(kd<r.du_bao_7_ngay) lv='2-SAP_HET_7_NGAY'; else if(kd<=r.Min) lv='3-CHAM_MUC_TOI_THIEU'; else if(days>D.meta.nguong_ton_nhieu) lv='5-TON_QUA_NHIEU';
-  const nhap = lv<'4' ? Math.max(0, Math.ceil(r.Max-kd)) : 0;
-  const dong = lv==='5-TON_QUA_NHIEU' ? Math.max(0, ton-Math.ceil(D.meta.nguong_ton_nhieu*r.d))*r.gia_von : 0;
-  return {lv, kd, days, nhap, dong};
+/* ------------------ DỰ BÁO: THEO SẢN PHẨM ------------------ */
+const AL_MA = {}; D.canh_bao.forEach(a=>{ if(a.ma_hang) (AL_MA[a.ma_hang] = AL_MA[a.ma_hang]||[]).push(a.loai); });
+const avg4 = r => r.ban_8_tuan.slice(-4).reduce((s,v)=>s+v,0)/4;
+let fsView = 'top', fsPage = 0;
+const FS = {
+  top:{t:'Dự báo bán của top 50 mã', rows:()=>[...SP].sort((a,b)=>b.du_bao_7_ngay-a.du_bao_7_ngay).slice(0,50)},
+  risk:{t:'Mã có nguy cơ hết hàng', rows:()=>SP.filter(r=>(AL_MA[r.ma_hang]||[]).includes('NGHI_DANG_HET_HANG')).sort((a,b)=>b.du_bao_7_ngay-a.du_bao_7_ngay)},
+  up:{t:'Mã dự báo tăng mạnh', rows:()=>SP.filter(r=>avg4(r)>=3 && r.du_bao_7_ngay>=1.3*avg4(r)).sort((a,b)=>b.du_bao_7_ngay/avg4(b)-a.du_bao_7_ngay/avg4(a))},
+};
+function fsRows(){ const q = document.getElementById('fs-q').value.trim().toLowerCase(), g = document.getElementById('fs-seg').value;
+  return FS[fsView].rows().filter(r=>(!q || r.ma_hang.toLowerCase().includes(q) || (r.ten||'').toLowerCase().includes(q)) && (!g || r.abc+r.xyz===g)); }
+function renderFS(p){
+  const rows = fsRows(); fsPage = Math.max(0, Math.min(p, Math.ceil(rows.length/15)-1));
+  document.getElementById('fs-title').textContent = FS[fsView].t;
+  const cols = [{t:'STT',f:(r,i)=>fsPage*15+i+1},{t:'Sản phẩm / Mã',f:r=>`<b>${esc(r.ten)}</b><br><small>${esc(r.ma_hang)}</small>`},{t:'Phân khúc',f:r=>`<span class="tag t-${r.abc}">${r.abc}${r.xyz}</span>`},
+    {t:'Bán 8 tuần',f:r=>spark(r.ban_8_tuan)},{t:'TB 4 tuần',n:1,f:r=>fmt(avg4(r),1)},{t:'Dự báo 7 ngày',n:1,f:r=>`<b>${fmt(r.du_bao_7_ngay,1)}</b>`},
+    {t:'Thay đổi',n:1,f:r=>{const c = avg4(r)>0 ? r.du_bao_7_ngay/avg4(r)-1 : NaN; return `<span class="${c<0?'down':'up'}">${isNaN(c)?'–':(c>0?'+':'')+pct(c,0)}</span>`;}},
+    {t:'Cần có (7 ngày + SS)',n:1,f:r=>fmt(Math.ceil(r.du_bao_7_ngay+r.SS))}];
+  document.getElementById('tbl-fs').innerHTML = table(cols, rows.slice(fsPage*15, fsPage*15+15), {click:'openSku', idx:r=>SPI[r.ma_hang], empty:'Không có sản phẩm nào trong nhóm này.'});
+  pager(document.getElementById('pg-fs'), fsPage, rows.length, 15, renderFS, 'sản phẩm');
 }
-let stPage = 0;
-function stockRows(){ const q = document.getElementById('st-q').value.trim().toLowerCase(), l = document.getElementById('st-level').value;
-  return SP.map(r=>Object.assign({r}, evalSku(r))).filter(x=>(!q || x.r.ma_hang.toLowerCase().includes(q) || (x.r.ten||'').toLowerCase().includes(q)) && (!l || x.lv===l))
-    .sort((a,b)=> a.lv===b.lv ? b.r.du_bao_7_ngay-a.r.du_bao_7_ngay : (a.lv==='0-CHUA_NHAP'?1:b.lv==='0-CHUA_NHAP'?-1:a.lv.localeCompare(b.lv))); }
-function renderStockTable(p){
-  const rows = stockRows(); stPage = Math.max(0, Math.min(p, Math.ceil(rows.length/25)-1));
-  const page = rows.slice(stPage*25, stPage*25+25);
-  document.getElementById('tbl-stock').innerHTML = table([
-   {t:'Mã hàng',f:x=>`<b>${esc(x.r.ten)}</b><br><small style="color:#71809c">${esc(x.r.ma_hang)} · <span class="tag t-${x.r.abc}">${x.r.abc}</span></small>`},
-   {t:'Tồn hiện tại',f:x=>`<input class="stock-in" data-ma="${esc(x.r.ma_hang)}" data-f="ton" value="${esc(STOCK[x.r.ma_hang]?.ton??'')}"/>`},
-   {t:'Đang về',f:x=>`<input class="stock-in" data-ma="${esc(x.r.ma_hang)}" data-f="ve" value="${esc(STOCK[x.r.ma_hang]?.ve??'')}"/>`},
-   {t:'Min / Max',n:1,f:x=>`${fmt(x.r.Min)} / ${fmt(x.r.Max)}`},{t:'Dự báo 7 ngày',n:1,f:x=>fmt(x.r.du_bao_7_ngay,1)},
-   {t:'Đủ bán (ngày)',n:1,f:x=>x.days===undefined?'–':(isFinite(x.days)?fmt(x.days,0):'∞')},
-   {t:'Mức cảnh báo',f:x=>`<span class="tag ${LEVELS[x.lv][1]}">${LEVELS[x.lv][0]}</span>`},
-   {t:'Nên nhập',n:1,f:x=>x.nhap?`<b>${fmt(x.nhap)}</b>`:'–'},{t:'Tiền đọng vốn',n:1,f:x=>x.dong?fmt(x.dong):'–'}], page);
-  pager(document.getElementById('pg-stock'), stPage, rows.length, 25, renderStockTable);
-  renderStockKpi();
+function renderFcsku(){
+  const sel = document.getElementById('fs-seg'); [...new Set(SP.map(r=>r.abc+r.xyz))].sort().forEach(s=>sel.insertAdjacentHTML('beforeend',`<option>${s}</option>`));
+  document.getElementById('fs-pick').onclick = e=>{ const b = e.target.closest('button'); if(!b) return; fsView = b.dataset.v; document.querySelectorAll('#fs-pick button').forEach(x=>x.classList.toggle('on', x===b)); renderFS(0); };
+  ['fs-q','fs-seg'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderFS(0)));
+  document.getElementById('fs-clear').onclick = ()=>{ document.getElementById('fs-q').value=''; document.getElementById('fs-seg').value=''; renderFS(0); };
+  renderFS(0);
 }
-function renderStockKpi(){
-  const ev = SP.map(evalSku), cnt = k => ev.filter(e=>e.lv===k).length, nhap = ev.reduce((s,e,i)=>s+(e.nhap||0)*SP[i].gia_von,0);
-  document.getElementById('kpi-stock').innerHTML = kpi('⛔','r', fmt(cnt('1-DA_HET_HANG')), 'Đã hết hàng') + kpi('⏳','o', fmt(cnt('2-SAP_HET_7_NGAY')+cnt('3-CHAM_MUC_TOI_THIEU')), 'Sắp hết / chạm Min') +
-    kpi('📦','b', fmt(cnt('5-TON_QUA_NHIEU')), 'Tồn quá nhiều (> 60 ngày)') + kpi('₫','g', fmt(nhap/1e6,1)+' tr', 'Giá trị đơn nhập đề xuất', `${fmt(SP.length-cnt('0-CHUA_NHAP'))}/${fmt(SP.length)} mã đã nhập tồn`);
-}
-function renderStock(){
-  const sel = document.getElementById('st-level'); Object.entries(LEVELS).forEach(([k,v])=>sel.insertAdjacentHTML('beforeend',`<option value="${k}">${v[0]}</option>`));
-  ['st-q','st-level'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderStockTable(0)));
-  document.getElementById('tbl-stock').addEventListener('change', e=>{ const t=e.target; if(!t.classList.contains('stock-in')) return;
-    const m=t.dataset.ma; STOCK[m]=STOCK[m]||{}; STOCK[m][t.dataset.f]=t.value.trim(); saveStock(); renderStockTable(stPage); });
-  document.getElementById('st-file').onchange = e => { const f=e.target.files[0]; if(!f) return; f.text().then(txt=>{
-    const lines = txt.replace(/^﻿/,'').split(/\r?\n/).filter(Boolean); const hd = lines[0].split(',').map(s=>s.trim().replace(/"/g,''));
-    const im = hd.indexOf('ma_hang'), it = hd.indexOf('ton_hien_tai'), iv = hd.indexOf('hang_dang_ve'); let n=0;
-    if(im<0||it<0){ alert('File cần có cột ma_hang và ton_hien_tai'); return; }
-    lines.slice(1).forEach(l=>{ const c=l.split(',').map(s=>s.trim().replace(/"/g,'')); if(!c[im]) return; STOCK[c[im]]={ton:c[it], ve: iv>=0?c[iv]:''}; n++; });
-    saveStock(); renderStockTable(0); alert(`Đã nạp tồn kho cho ${n} mã.`); }); };
-  document.getElementById('st-export').onclick = ()=>{ const rows = SP.map(r=>Object.assign({}, r, evalSku(r))).filter(x=>x.nhap>0).map(x=>({ma_hang:x.ma_hang, ten:x.ten, abc:x.abc, muc_canh_bao:LEVELS[x.lv][0], ton_kha_dung:x.kd, Min:x.Min, Max:x.Max, nen_nhap:x.nhap, gia_von:x.gia_von, thanh_tien:x.nhap*x.gia_von}));
-    if(!rows.length){ alert('Chưa có mã nào cần nhập. Hãy nhập tồn kho trước.'); return; } download('don_nhap_hang_de_xuat.csv', toCSV(Object.keys(rows[0]), rows)); };
-  document.getElementById('st-clear').onclick = ()=>{ if(confirm('Xoá toàn bộ số tồn đã nhập trong trình duyệt này?')){ STOCK={}; saveStock(); renderStockTable(0);} };
-  renderStockTable(0);
+
+/* ------------------ DỰ BÁO: LỊCH SỬ ------------------ */
+function renderFchist(){
+  const ls = D.lich_su || [], ref = (D.diem_ma_hang.find(r=>r.giai_doan==='cham' && r.ten===D.meta.mo_hinh_ma_hang)||{}).WAPE_tuan;
+  const real = ls.filter(r=>(r.nguon||'').startsWith('Dự báo thật')), last = ls[ls.length-1] || {};
+  document.getElementById('kpi-hist').innerHTML = kpi('↻','b', fmt(ls.length), 'Số lần đánh giá', `${fmt(real.length)} lần với dữ liệu thật mới nạp`) +
+    kpi('◎','g', pct(last.WAPE_tuan), 'WAPE tuần lần gần nhất', `Mức tham chiếu khi kiểm định: ${pct(ref)}`) +
+    kpi('±','o', pct(last.Bias), 'Độ lệch lần gần nhất', 'Ngưỡng học lại: ±15%') +
+    kpi('⚙','v', last.hoc_lai ? 'Có' : 'Không', 'Lần gần nhất có học lại?', esc(last.ly_do||last.nguon||''));
+  chart('c-loop', {type:'bar', data:{labels:ls.map(r=>dm(r.tu||'0000-00-00')), datasets:[
+    {label:'WAPE tuần (%)', data:ls.map(r=>r.WAPE_tuan*100), borderRadius:4, backgroundColor:ls.map(r=>(r.nguon||'').startsWith('Dự báo thật')?C.orange:C.light)},
+    {label:'Độ lệch (%)', data:ls.map(r=>r.Bias*100), type:'line', borderColor:C.blue, backgroundColor:C.blue, tension:.3},
+    {label:'Ngưỡng học lại (1,2 × mức kiểm định)', data:ls.map(()=>ref?ref*120:null), type:'line', borderColor:C.red, borderDash:[5,4], pointRadius:0}]},
+    options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{afterLabel:c=>ls[c.dataIndex].nguon}}}}});
+  document.getElementById('tbl-hist').innerHTML = table([{t:'Lần chạy',f:r=>esc(r.lan_chay)},{t:'Nguồn',f:r=>`<span class="tag ${(r.nguon||'').startsWith('Dự báo thật')?'t-orange':'t-grey'}">${esc(r.nguon)}</span>`},
+    {t:'Kỳ đối chiếu',f:r=>`${dmy(r.tu)} – ${dmy(r.den)}`},{t:'Số mã',n:1,f:r=>fmt(r.so_ma)},{t:'WAPE ngày',n:1,f:r=>pct(r.WAPE_ngay)},{t:'WAPE tuần',n:1,f:r=>`<b>${pct(r.WAPE_tuan)}</b>`},{t:'Độ lệch',n:1,f:r=>pct(r.Bias)},
+    {t:'Học lại',f:r=>r.hoc_lai?'<span class="tag t-blue">Có</span>':'<span class="tag t-grey">Không</span>'}], [...ls].reverse());
 }
 
 /* ------------------ CẢNH BÁO ------------------ */
-const AL = {NGHI_DANG_HET_HANG:['Nghi đang hết hàng','t-red'], BAN_LO_30_NGAY:['Bán lỗ 30 ngày','t-orange'], DU_PHONG_DON_SI:['Dự phòng đơn sỉ','t-blue'], DIP_LE_SAP_TOI:['Dịp lễ sắp tới','t-green']};
+let alPage = 0;
+function renderAlertsTable(p){
+  const t = document.getElementById('al-type').value, rows = D.canh_bao.filter(a=>!t||a.loai===t);
+  alPage = Math.max(0, Math.min(p, Math.ceil(rows.length/15)-1));
+  document.getElementById('tbl-alerts').innerHTML = table([{t:'Mức',f:r=>{const m=String(r.muc); return `<span class="tag ${['','t-red','t-orange','t-blue','t-green'][+m[0]]||'t-grey'}">${esc(m.replace(/^\d-/,''))}</span>`;}},{t:'Sản phẩm / Dịp',f:r=>`<b>${esc(r.ten)}</b><br><small>${esc(r.ma_hang)} ${r.abc?'· nhóm '+r.abc:''}</small>`},
+    {t:'Cảnh báo',f:r=>`<span class="tag ${AL[r.loai][1]}">${AL[r.loai][0]}</span>`},{t:'Chi tiết',k:'chi_tiet'},{t:'Gợi ý',k:'goi_y'},
+    {t:'Thao tác',f:r=>SPI[r.ma_hang]!==undefined?`<button class="btn sm" onclick="toOrder('${esc(r.ma_hang)}')">Đề xuất</button>`:''}], rows.slice(alPage*15, alPage*15+15));
+  pager(document.getElementById('pg-al'), alPage, rows.length, 15, renderAlertsTable, 'cảnh báo');
+}
 function renderAlerts(){
   const A = D.canh_bao, cnt = k => A.filter(a=>a.loai===k).length;
-  document.getElementById('kpi-alerts').innerHTML = kpi('⛔','r', cnt('NGHI_DANG_HET_HANG'), 'Mã A, B nghi đang hết hàng', 'Không bán tới cuối kỳ dữ liệu') + kpi('↘','o', cnt('BAN_LO_30_NGAY'), 'Mã bán lỗ 30 ngày gần nhất') +
-    kpi('📦','b', cnt('DU_PHONG_DON_SI'), 'Mã cần dự phòng đơn sỉ') + kpi('🎉','g', cnt('DIP_LE_SAP_TOI'), 'Dịp lễ trong 35 ngày tới');
+  document.getElementById('kpi-alerts').innerHTML = kpi('⛔','r', cnt('NGHI_DANG_HET_HANG'), 'Mã A, B nghi đang hết hàng', 'Không bán tới cuối kỳ dữ liệu') + kpi('↘','o', cnt('BAN_LO_30_NGAY'), 'Mã bán lỗ 30 ngày gần nhất', 'Rà lại giá vốn / giá bán') +
+    kpi('📦','b', cnt('DU_PHONG_DON_SI'), 'Mã cần dự phòng đơn sỉ', 'Giữ thêm lượng mua sỉ trung vị') + kpi('🎉','g', cnt('DIP_LE_SAP_TOI'), 'Dịp lễ trong 35 ngày tới');
   const sel = document.getElementById('al-type'); Object.entries(AL).forEach(([k,v])=>sel.insertAdjacentHTML('beforeend',`<option value="${k}">${v[0]}</option>`));
-  const draw = () => { const t = sel.value; document.getElementById('tbl-alerts').innerHTML = table([{t:'Mức',k:'muc'},{t:'Loại',f:r=>`<span class="tag ${AL[r.loai][1]}">${AL[r.loai][0]}</span>`},
-    {t:'Mã / dịp',f:r=>`<b>${esc(r.ten)}</b><br><small style="color:#71809c">${esc(r.ma_hang)} ${r.abc?'· '+r.abc:''}</small>`},{t:'Chi tiết',k:'chi_tiet'},{t:'Gợi ý',k:'goi_y'}], A.filter(a=>!t||a.loai===t)); };
-  sel.onchange = draw; draw();
+  sel.onchange = ()=>renderAlertsTable(0); renderAlertsTable(0);
 }
+function toOrder(ma){ go('order'); document.getElementById('od-q').value = ma; document.getElementById('od-pri').value=''; renderOrder(0); }
+
+/* ------------------ ĐỀ XUẤT NHẬP HÀNG (không cần số tồn) ------------------ */
+const PRI = {1:['Cao – nghi hết hàng','t-red'],2:['Dự phòng đơn sỉ','t-blue'],3:['Hàng tươi – đặt ngắn ngày','t-orange'],4:['Theo dự báo','t-grey']};
+const ORD = SP.map(r=>{ const a = AL_MA[r.ma_hang]||[]; const pri = a.includes('NGHI_DANG_HET_HANG')?1 : a.includes('DU_PHONG_DON_SI')?2 : r.hang_tuoi?3 : 4;
+  const can = Math.ceil(r.du_bao_7_ngay + r.SS); return {r, pri, can, tien: can*r.gia_von}; })
+  .sort((a,b)=> a.pri-b.pri || b.tien-a.tien);
+let HD = store.get('dp-handled', []);
+const lastDecision = () => Object.fromEntries(HD.map(h=>[h.ma_hang, h]));
+let odPage = 0;
+function odRows(){ const q = document.getElementById('od-q').value.trim().toLowerCase(), p = document.getElementById('od-pri').value, a = document.getElementById('od-abc').value;
+  return ORD.filter(x=>(!q || x.r.ma_hang.toLowerCase().includes(q) || (x.r.ten||'').toLowerCase().includes(q)) && (!p || x.pri==p) && (!a || x.r.abc===a)); }
+function renderOrder(p){
+  if(!rendered.order) return;
+  const rows = odRows(), dec = lastDecision(); odPage = Math.max(0, Math.min(p, Math.ceil(rows.length/15)-1));
+  document.getElementById('tbl-order').innerHTML = table([
+   {t:'Sản phẩm / Mã',f:x=>`<b>${esc(x.r.ten)}</b><br><small>${esc(x.r.ma_hang)} · <span class="tag t-${x.r.abc}" style="padding:2px 7px">${x.r.abc}${x.r.xyz}</span></small>`},
+   {t:'Ưu tiên',f:x=>`<span class="tag ${PRI[x.pri][1]}">${PRI[x.pri][0]}</span>`},
+   {t:'Dự báo 7 ngày',n:1,f:x=>fmt(x.r.du_bao_7_ngay,1)},{t:'SS',n:1,f:x=>fmt(x.r.SS)},{t:'Cần có',n:1,f:x=>`<b>${fmt(x.can)}</b>`},
+   {t:'Min / Max',n:1,f:x=>`${fmt(x.r.Min)} / ${fmt(x.r.Max)}`},{t:'Giá trị (đ)',n:1,f:x=>fmt(x.tien)},
+   {t:'Thao tác',f:x=>{ const d = dec[x.r.ma_hang]; return d ? `<span class="tag ${d.quyet_dinh==='Duyệt'?'t-green':'t-grey'}">${d.quyet_dinh} · ${d.ngay.slice(0,5)}</span>`
+     : `<button class="btn sm" onclick="decide('${esc(x.r.ma_hang)}','Duyệt')">Duyệt</button> <button class="btn ghost sm" onclick="decide('${esc(x.r.ma_hang)}','Bỏ qua')">Bỏ qua</button>`; }}], rows.slice(odPage*15, odPage*15+15), {empty:'Không có đề xuất phù hợp bộ lọc.'});
+  pager(document.getElementById('pg-order'), odPage, rows.length, 15, renderOrder, 'đề xuất');
+  const cnt = k => ORD.filter(x=>x.pri===k).length, dv = Object.values(dec).filter(h=>h.quyet_dinh==='Duyệt');
+  document.getElementById('kpi-order').innerHTML = kpi('⛔','r', fmt(cnt(1)), 'Ưu tiên cao', 'Mã A, B nghi đang hết hàng') + kpi('📦','b', fmt(ORD.reduce((s,x)=>s+x.can,0)), 'Tổng lượng cần có 7 ngày', `${fmt(ORD.length)} mã A, B`) +
+    kpi('₫','g', fmt(ORD.reduce((s,x)=>s+x.tien,0)/1e6,0)+' tr', 'Giá trị theo giá vốn', 'Trước khi trừ hàng đang có') + kpi('✓','v', fmt(dv.length), 'Đề xuất đã duyệt', `${fmt(Object.keys(dec).length-dv.length)} đã bỏ qua`);
+}
+function decide(ma, qd){
+  const x = ORD.find(o=>o.r.ma_hang===ma); if(!x) return;
+  document.getElementById('modal-body').innerHTML = `<h3>${qd==='Duyệt'?'Duyệt':'Bỏ qua'} đề xuất</h3><div style="color:#71809c;font-size:13px">${esc(x.r.ten)} · ${esc(ma)}</div>
+   <div class="kv"><div><small>Dự báo 7 ngày</small><b>${fmt(x.r.du_bao_7_ngay,1)}</b></div><div><small>Tồn kho an toàn</small><b>${fmt(x.r.SS)}</b></div><div><small>Lượng cần có</small><b>${fmt(x.can)}</b></div><div><small>Giá trị (giá vốn)</small><b>${fmt(x.tien)} đ</b></div></div>
+   <b style="font-size:13px">Ghi chú (không bắt buộc)</b><textarea id="dc-note" style="margin:8px 0 14px" placeholder="Ví dụ: còn 5 trên kệ, đặt thêm 12"></textarea>
+   <button class="btn" id="dc-ok">${qd==='Duyệt'?'✓ Duyệt đề xuất':'Bỏ qua đề xuất'}</button>`;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('dc-ok').onclick = ()=>{
+    HD.push({ma_hang:ma, ten:x.r.ten, quyet_dinh:qd, so_luong:x.can, gia_tri:x.tien, ngay:new Date().toLocaleString('vi-VN'), ghi_chu:document.getElementById('dc-note').value.trim()});
+    store.set('dp-handled', HD); closeModal(); renderOrder(odPage); };
+}
+function ask(msg, ok){ document.getElementById('modal-body').innerHTML = `<h3>Xác nhận</h3><p style="font-size:14px;line-height:1.7">${msg}</p><button class="btn" id="ask-ok">Đồng ý</button>`;
+  document.getElementById('modal').classList.add('open'); document.getElementById('ask-ok').onclick = ()=>{ closeModal(); ok(); }; }
+function renderOrderPage(){ ['od-q','od-pri','od-abc'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderOrder(0))); rendered.order = true; renderOrder(0); }
+
+/* ------------------ LỊCH SỬ XỬ LÝ ------------------ */
+function renderHandled(){
+  if(!rendered.handled) return;
+  const f = document.getElementById('hd-f').value, rows = HD.filter(h=>!f||h.quyet_dinh===f).slice().reverse(), dv = HD.filter(h=>h.quyet_dinh==='Duyệt');
+  document.getElementById('kpi-handled').innerHTML = kpi('✓','g', fmt(dv.length), 'Đã duyệt') + kpi('✕','r', fmt(HD.length-dv.length), 'Đã bỏ qua') +
+    kpi('📦','b', fmt(dv.reduce((s,h)=>s+h.so_luong,0)), 'Tổng lượng đã duyệt') + kpi('₫','o', fmt(dv.reduce((s,h)=>s+h.gia_tri,0)/1e6,1)+' tr', 'Giá trị đã duyệt');
+  document.getElementById('tbl-handled').innerHTML = table([{t:'Sản phẩm / Mã',f:h=>`<b>${esc(h.ten)}</b><br><small>${esc(h.ma_hang)}</small>`},
+    {t:'Quyết định',f:h=>`<span class="tag ${h.quyet_dinh==='Duyệt'?'t-green':'t-grey'}">${h.quyet_dinh}</span>`},{t:'Số lượng',n:1,f:h=>fmt(h.so_luong)},{t:'Giá trị (đ)',n:1,f:h=>fmt(h.gia_tri)},
+    {t:'Ngày',f:h=>esc(h.ngay)},{t:'Ghi chú',f:h=>esc(h.ghi_chu)||'<span style="color:#a4afc2">–</span>'}], rows, {empty:'Chưa có đề xuất nào được xử lý. Vào “Đề xuất nhập hàng” để duyệt hoặc bỏ qua.'});
+}
+function renderHandledPage(){
+  document.getElementById('hd-f').onchange = renderHandled;
+  document.getElementById('hd-clear').onclick = ()=>ask('Xoá toàn bộ lịch sử xử lý đề xuất trong trình duyệt này?', ()=>{ HD = []; store.set('dp-handled', HD); renderHandled(); });
+  rendered.handled = true; renderHandled();
+}
+
+/* ------------------ BÁO CÁO CUỐI NGÀY ------------------ */
+const BC = D.bc_ngay, BCD = Object.keys(BC.ngay).sort();
+let bcDay = BCD[BCD.length-1];
+const addDays = (s, n) => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function renderDailyDay(day){
+  if(!BC.ngay[day]){ const near = BCD.filter(d=>d<=day); day = near.length ? near[near.length-1] : BCD[0]; }
+  bcDay = day; const r = BC.ngay[day]; const inp = document.getElementById('bc-date'); if(inp) inp.value = day;
+  const prev = [7,14,21,28].map(n=>BC.ngay[addDays(day,-n)]).filter(Boolean), lw = BC.ngay[addDays(day,-7)];
+  const dt = x => x.le + x.lon, hd = x => x.hd_le + x.hd_lon, ch = (a, b) => b ? (a/b-1) : NaN;
+  const dd = (a, b, lbl='so với cùng thứ tuần trước') => isNaN(ch(a,b)) ? 'Không có ngày cùng thứ tuần trước' : `${ch(a,b)>=0?'▲':'▼'} ${pct(Math.abs(ch(a,b)))} ${lbl}`;
+  const dcls = (a, b) => isNaN(ch(a,b)) ? '' : (ch(a,b)>=0?'up':'down');
+  document.getElementById('kpi-daily').innerHTML =
+    kpi('₫','b', fmt(dt(r)/1e6,2)+' tr', 'Doanh thu trong ngày', dd(dt(r), lw&&dt(lw)), dcls(dt(r), lw&&dt(lw))) +
+    kpi('🧾','g', fmt(hd(r)), 'Số hoá đơn', dd(hd(r), lw&&hd(lw)), dcls(hd(r), lw&&hd(lw))) +
+    kpi('🛒','o', fmt(r.sl,0), 'Số lượng bán', `${fmt(r.sku)} mã hàng khác nhau đã bán`) +
+    kpi('Ø','v', fmt(hd(r)?dt(r)/hd(r):0), 'Giá trị TB / hoá đơn (đ)', lw ? dd(dt(r)/hd(r), dt(lw)/hd(lw)) : '', lw ? dcls(dt(r)/hd(r), dt(lw)/hd(lw)) : '') +
+    kpi('📦','b', fmt(r.lon/1e6,2)+' tr', 'Doanh thu đơn lớn', `${fmt(r.hd_lon)} đơn lớn`) +
+    kpi('↩','r', fmt(Math.abs(r.tra)), 'Trả hàng (đ)', `${fmt(r.hd_tra)} hoá đơn trả`) +
+    kpi('%','g', fmt(r.ln/1e6,2)+' tr', 'Lợi nhuận gộp', `Biên ${pct(dt(r)?r.ln/dt(r):NaN)}`) +
+    kpi('▤','o', fmt(r.sku), 'Mã hàng đã bán', `${fmt(r.hd_le)} HĐ bán lẻ`);
+  const avg = BC.gio.map((g,i)=>prev.length ? prev.reduce((s,x)=>s+x.gio[i],0)/prev.length : null);
+  chart('c-hour', {type:'bar', data:{labels:BC.gio.map(g=>g+'h'), datasets:[
+    {label:'Ngày '+dmy(day), data:r.gio, backgroundColor:C.blue, borderRadius:6},
+    {label:'TB cùng thứ 4 tuần trước', data:avg, type:'line', borderColor:C.orange, backgroundColor:C.orange, tension:.3, pointRadius:2}]},
+    options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, scales:{x:{grid:{display:false}}, y:{title:{display:true,text:'Nghìn đ'}}}}});
+  const iMax = r.gio.indexOf(Math.max(...r.gio)), wd = new Date(day+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'long'});
+  const avgDt = prev.length ? prev.reduce((s,x)=>s+dt(x),0)/prev.length : NaN, c4 = ch(dt(r), avgDt);
+  const sum = [
+    `${wd.replace(/^./,c=>c.toUpperCase())} ${dmy(day)}: doanh thu <b>${fmt(dt(r)/1e6,2)} triệu đ</b> từ <b>${fmt(hd(r))}</b> hoá đơn.`,
+    isNaN(c4) ? 'Chưa đủ dữ liệu cùng thứ của các tuần trước để so sánh.' : `So với trung bình ${prev.length} ${wd} trước: <b class="${c4>=0?'up':'down'}">${c4>=0?'cao hơn':'thấp hơn'} ${pct(Math.abs(c4))}</b>.`,
+    `Khung giờ bán chạy nhất: <b>${BC.gio[iMax]}h–${BC.gio[iMax]+1}h</b> (${fmt(r.gio[iMax])} nghìn đ).`,
+    r.lon>0 ? `Có <b>${fmt(r.hd_lon)} đơn lớn</b>, chiếm ${pct(r.lon/dt(r))} doanh thu.` : 'Không có đơn lớn trong ngày.',
+    r.hd_tra>0 ? `Có <b>${fmt(r.hd_tra)}</b> hoá đơn trả hàng, trị giá ${fmt(Math.abs(r.tra))} đ.` : 'Không có hoá đơn trả hàng.',
+    r.top.length ? `Sản phẩm doanh thu cao nhất: <b>${esc(r.top[0][1])}</b>.` : ''].filter(Boolean);
+  document.getElementById('daily-sum').innerHTML = sum.map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('tbl-top5').innerHTML = table([{t:'#',f:(x,i)=>i+1},{t:'Sản phẩm / Mã',f:x=>`<b>${esc(x[1])}</b><br><small>${esc(x[0])}</small>`},{t:'Số lượng',n:1,f:x=>fmt(x[2],1)},{t:'Doanh thu (đ)',n:1,f:x=>`<b>${fmt(x[3])}</b>`},{t:'Tỷ trọng',n:1,f:x=>pct(x[3]/dt(r))}], r.top, {empty:'Không có dữ liệu.'});
+}
+function renderDaily(){ renderDailyDay(bcDay); }
 
 /* ------------------ MÔ PHỎNG & PHƯƠNG PHÁP ------------------ */
 function renderMethod(){
@@ -531,12 +759,29 @@ function renderMethod(){
   const steps = [['B01','Nạp & ẩn danh'],['B02','14 quy tắc làm sạch, tách kênh, đối soát'],['B03','Bảng mart, lịch lễ Âm/Dương'],['B04','Phân tích kinh doanh'],['B05','12 mô hình, kiểm định trượt'],['B06','SS/ROP/EOQ, mô phỏng, cảnh báo'],['B07','Báo cáo & web']];
   document.getElementById('flow').innerHTML = steps.map(s=>`<div><b>${s[0]}</b><br>${s[1]}</div>`).join('');
   const t = D.kpi.tong_quan;
-  document.getElementById('method-note').innerHTML = `Dữ liệu: ${fmt(t.so_dong)} dòng, ${fmt(t.so_hoa_don)} hoá đơn, ${fmt(t.so_ma_hang)} mã hàng (${D.meta.tu.split('-').reverse().join('/')} – ${D.meta.den.split('-').reverse().join('/')}). Mức phục vụ A/B/C = 98/95/90%; lead time ${D.meta.lead_time} ngày và chi phí đặt hàng là giả định. Trang web chỉ chứa số liệu đã tổng hợp, không có tên nhân viên hay mã hoá đơn.`;
+  document.getElementById('method-note').innerHTML = `Dữ liệu: ${fmt(t.so_dong)} dòng, ${fmt(t.so_hoa_don)} hoá đơn, ${fmt(t.so_ma_hang)} mã hàng (${dmy(D.meta.tu)} – ${dmy(D.meta.den)}). Mức phục vụ A/B/C = 98/95/90%; lead time ${D.meta.lead_time} ngày và chi phí đặt hàng là giả định. Trang web chỉ chứa số liệu đã tổng hợp, không có tên nhân viên hay mã hoá đơn.`;
 }
 
-const RENDER = {overview:renderOverview, analysis:renderAnalysis, catalog:renderCatalog, forecast:renderForecast, stock:renderStock, alerts:renderAlerts, method:renderMethod};
-let start = 'overview'; try{ start = new URLSearchParams(location.search).get('page') || localStorage.getItem('dp-page') || 'overview'; }catch(e){}
-go(start);
+/* ------------------ nút ở góc phải tiêu đề từng trang ------------------ */
+const PA = h => { document.getElementById('p-actions').innerHTML = h; };
+const ACTIONS = {
+  catalog: ()=>{ PA(`<button class="btn" id="a-cat">⇩ Xuất CSV</button>`); document.getElementById('a-cat').onclick = ()=>download('chinh_sach_ton_kho.csv', toCSV(['ma_hang','ten','abc','xyz','du_bao_7_ngay','sigma_ngay','SS','ROP','EOQ','Min','Max'], catFiltered())); },
+  fcsku: ()=>{ PA(`<div class="seg"><button class="on">7 ngày tới</button></div><button class="btn" id="a-fs">⇩ Xuất CSV</button>`);
+    document.getElementById('a-fs').onclick = ()=>download('du_bao_theo_san_pham.csv', toCSV(['ma_hang','ten','abc','xyz','du_bao_7_ngay','SS','Max'], fsRows())); },
+  order: ()=>{ PA(`<button class="btn" id="a-od">⇩ Xuất đơn đề xuất</button>`);
+    document.getElementById('a-od').onclick = ()=>download('de_xuat_nhap_hang.csv', toCSV(['ma_hang','ten','abc','uu_tien','du_bao_7_ngay','SS','can_co','gia_von','gia_tri'],
+      odRows().map(x=>({ma_hang:x.r.ma_hang, ten:x.r.ten, abc:x.r.abc, uu_tien:PRI[x.pri][0], du_bao_7_ngay:x.r.du_bao_7_ngay, SS:x.r.SS, can_co:x.can, gia_von:x.r.gia_von, gia_tri:x.tien})))); },
+  handled: ()=>{ PA(`<button class="btn" id="a-hd">⇩ Xuất CSV</button>`); document.getElementById('a-hd').onclick = ()=>{ if(!HD.length) return; download('lich_su_xu_ly.csv', toCSV(Object.keys(HD[0]), HD)); }; },
+  daily: ()=>{ PA(`<button class="btn ghost sm" id="bc-prev">‹</button><input type="date" class="date" id="bc-date" min="${BCD[0]}" max="${BCD[BCD.length-1]}" value="${bcDay}"/><button class="btn ghost sm" id="bc-next">›</button>`);
+    const step = n => { const i = BCD.indexOf(bcDay); renderDailyDay(BCD[Math.max(0, Math.min(BCD.length-1, i+n))]); };
+    document.getElementById('bc-prev').onclick = ()=>step(-1); document.getElementById('bc-next').onclick = ()=>step(1);
+    document.getElementById('bc-date').onchange = e=>{ if(e.target.value) renderDailyDay(e.target.value); }; },
+};
+
+const RENDER = {overview:renderOverview, analysis:renderAnalysis, catalog:renderCatalog, forecast:renderForecast, fcsku:renderFcsku, fchist:renderFchist,
+  alerts:renderAlerts, order:renderOrderPage, handled:renderHandledPage, daily:renderDaily, method:renderMethod};
+let start = 'overview', sub = ''; try{ const u = new URLSearchParams(location.search); start = u.get('page') || store.get('dp-page','overview'); sub = u.get('sub')||''; }catch(e){}
+go(PAGES[start] ? start : 'overview', sub);
 </script>
 </body>
 </html>
