@@ -3,15 +3,21 @@
 Mọi tham số nghiệp vụ (ngưỡng, mức phục vụ, chi phí...) đặt tại đây để dễ
 giải thích trong báo cáo và dễ chỉnh khi chạy lại.
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_RAW_XLSX = ROOT.parent / "Data anh Đức" / "DaiPhuc2025-07-15_2026-08-02.xlsx"
-DIR_RAW = ROOT / "data" / "raw"
-DIR_STG = ROOT / "data" / "processed"
-DIR_FIG = ROOT / "reports" / "figures"
-DIR_TAB = ROOT / "reports" / "tables"
-DIR_OUT = ROOT / "outputs"
+# Có thể chạy pipeline trên file khác / thư mục làm việc khác (dùng khi nạp dữ liệu mới trên web):
+#   DAIPHUC_XLSX = đường dẫn file KiotViet ; DAIPHUC_WORK = thư mục ghi toàn bộ kết quả trung gian
+DATA_RAW_XLSX = Path(os.environ.get("DAIPHUC_XLSX", ROOT.parent / "Data anh Đức" / "DaiPhuc2025-07-15_2026-08-02.xlsx"))
+_WORK = Path(os.environ["DAIPHUC_WORK"]) if os.environ.get("DAIPHUC_WORK") else None
+DIR_RAW = (_WORK or ROOT / "data") / "raw"
+DIR_STG = (_WORK or ROOT / "data") / "processed"
+DIR_FIG = (_WORK or ROOT / "reports") / "figures"
+DIR_TAB = (_WORK or ROOT / "reports") / "tables"
+DIR_OUT = _WORK / "outputs" if _WORK else ROOT / "outputs"
+# Chế độ nhanh (máy chủ web miễn phí): ít mốc huấn luyện hơn, ít cây hơn
+NHANH = os.environ.get("DAIPHUC_NHANH") == "1"
 for _d in (DIR_RAW, DIR_STG, DIR_FIG, DIR_TAB, DIR_OUT):
     _d.mkdir(parents=True, exist_ok=True)
 

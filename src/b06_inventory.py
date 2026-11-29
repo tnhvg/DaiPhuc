@@ -29,7 +29,7 @@ def du_bao_tuong_lai(level, model, so_ngay=7):
     sl_ch = nk["sl_BAN_LE"].where(nk["mo_cua"]); hd_ngay = nk["so_hd_BAN_LE"].where(nk["mo_cua"])
     cs = pd.read_parquet(C.DIR_STG / "lich_le_cua_so.parquet"); le_ngay = {d: 1 for d in cs["ngay"]}
     kc = kieu.fillna("NA").astype("category").cat.codes.values; nc = nhom.fillna("NA").astype("category").cat.codes.values
-    gocs = [d for d in Y.index[120::4]] + [o]
+    gocs = [d for d in Y.index[120::(8 if C.NHANH else 4)]] + [o]
     Fm = F5.dac_trung_tai_goc(Yx, sorted(set(gocs)), Y.columns.values, le_ngay, hd_ngay, kc, nc)
     Fm["id_code"] = pd.Categorical(Fm["id"]).codes
     ngay_dich = pd.date_range(o + pd.Timedelta(days=1), periods=so_ngay)

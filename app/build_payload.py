@@ -20,7 +20,10 @@ THU = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
 
 
 def rd(name, **kw):
-    return pd.read_csv(TAB / f"{name}.csv", **kw)
+    f = TAB / f"{name}.csv"
+    if not f.exists():                      # bước tuỳ chọn (vd. SHAP) không chạy ở chế độ nhanh -> dùng bảng mẫu
+        f = ROOT / "reports" / "tables" / f"{name}.csv"
+    return pd.read_csv(f, **kw)
 
 
 def recs(df, nd=4):
@@ -33,7 +36,7 @@ def recs(df, nd=4):
     return json.loads(df.to_json(orient="records", force_ascii=False))
 
 
-def main():
+def main(out=None, lich_su=None, standalone=True):
     fe = json.loads((OUT / "facts_eda.json").read_text(encoding="utf-8"))
     ff = json.loads((OUT / "facts_forecast.json").read_text(encoding="utf-8"))
     fi = json.loads((OUT / "facts_inventory.json").read_text(encoding="utf-8"))
@@ -104,15 +107,22 @@ def main():
     p["san_pham"] = recs(cs[keep], 3)
     p["tuan_8"] = [pd.Timestamp(t).strftime("%d/%m") for t in tuan_cuoi]
     p["canh_bao"] = recs(pd.read_csv(OUT / "canh_bao.csv", dtype={"ma_hang": str}).fillna(""))
-    out = ROOT / "app" / "data" / "payload.json"
-    out.parent.mkdir(exist_ok=True)
+    if lich_su is None:                     # khởi tạo lịch sử vòng lặp từ 12 mốc kiểm định trượt
+        import vong_lap as VL
+        bt_mh = pd.read_parquet(STG / "backtest_ma_hang.parquet")
+        lich_su = VL.lich_su_tu_kiem_dinh(bt_mh, ff["ma_hang"]["mo_hinh_chon"])
+    p["lich_su"] = lich_su
+    p["meta"]["ngay_chay"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
+    out = Path(out) if out else ROOT / "app" / "data" / "payload.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(p, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("payload", out, f"{out.stat().st_size/1e6:.2f} MB", "| sản phẩm:", len(p["san_pham"]))
-    # bản độc lập: mở trực tiếp bằng trình duyệt, không cần Streamlit
-    html = (ROOT / "app" / "daiphuc.html").read_text(encoding="utf-8")
-    js = json.dumps(p, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    (ROOT / "app" / "DaiPhuc_web.html").write_text(html.replace("__PAYLOAD__", js), encoding="utf-8")
-    print("bản độc lập: app/DaiPhuc_web.html")
+    if standalone:   # bản độc lập: mở trực tiếp bằng trình duyệt, không cần Streamlit
+        html = (ROOT / "app" / "daiphuc.html").read_text(encoding="utf-8")
+        js = json.dumps(p, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        (ROOT / "app" / "DaiPhuc_web.html").write_text(html.replace("__PAYLOAD__", js), encoding="utf-8")
+        print("bản độc lập: app/DaiPhuc_web.html")
+    return out
 
 
 if __name__ == "__main__":

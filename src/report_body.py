@@ -498,7 +498,9 @@ def chuong5(rep, fe, ff, fi, fs):
           "(thư viện biểu đồ Chart.js), có thanh menu bên trái và bảy trang; (3) Streamlit làm lớp vỏ: đọc JSON, chèn vào trang HTML rồi nhúng "
           "toàn màn hình. Cách làm này cho giao diện linh hoạt như một trang web thật nhưng vẫn triển khai đơn giản bằng Streamlit. Ngoài ra, "
           "build_payload.py xuất thêm bản DaiPhuc_web.html chứa sẵn dữ liệu, mở trực tiếp bằng trình duyệt mà không cần máy chủ. Trang web chỉ "
-          "chứa số liệu đã tổng hợp, không có tên nhân viên hay mã hoá đơn.")
+          "chứa số liệu đã tổng hợp, không có tên nhân viên hay mã hoá đơn. Ngoài bảy màn hình của giao diện HTML, ứng dụng có thêm hai trang "
+          "Streamlit cho vòng lặp tự đánh giá (Mục 4.10) và được triển khai công khai trên Streamlit Community Cloud để chủ cửa hàng và "
+          "giảng viên truy cập qua đường link, không cần cài đặt.")
     rep.table(pd.DataFrame([
         ("Tổng quan", "Thẻ KPI (doanh thu, biên, hoá đơn/ngày, đơn lớn); doanh thu theo tháng và kênh; so sánh cùng kỳ; doanh thu 90 ngày; bản đồ nhiệt giờ × thứ"),
         ("Phân tích kinh doanh", "Sáu thẻ: ngành và ma trận biên; giá vốn bất thường; ABC–XYZ; lễ Tết; luật kết hợp; mua sỉ"),
@@ -506,7 +508,9 @@ def chuong5(rep, fe, ff, fi, fs):
         ("Dự báo AI", "Kết quả kiểm định 12 tuần, dự báo 7 ngày tới, bảng xếp hạng 12 mô hình ở hai cấp, SHAP, sai số theo cấp gộp"),
         ("Kiểm kho & nhập hàng", "Nhập tồn hiện tại và hàng đang về (hoặc tải CSV) → mức cảnh báo, lượng nên nhập, tiền đọng vốn; xuất đơn nhập hàng"),
         ("Cảnh báo", "Danh sách cảnh báo sinh từ dữ liệu bán, lọc theo loại"),
-        ("Mô phỏng & phương pháp", "Kết quả mô phỏng 5 cách nhập hàng; quy trình dữ liệu B01–B07")],
+        ("Mô phỏng & phương pháp", "Kết quả mô phỏng 5 cách nhập hàng; quy trình dữ liệu B01–B07"),
+        ("Nạp dữ liệu & học lại (trang Streamlit)", "Tải file KiotViet mới → làm sạch, tự đánh giá dự báo cũ, học lại mô hình, cập nhật bảng điều khiển (Mục 4.10)"),
+        ("Lịch sử đánh giá (trang Streamlit)", "Sai số dự báo từng tuần, ngưỡng cảnh báo trôi, lý do học lại")],
         columns=["Màn hình", "Chức năng"]), "Các màn hình của ứng dụng web", source="Nguồn: Em xây dựng.", align_num=False)
     rep.p("Màn hình Tổng quan (" + rep.next_fig() + ") giúp chủ cửa hàng nắm nhanh tình hình kinh doanh. Màn hình Danh mục & chính sách cho "
           "biết mức Min/Max của từng mã; bấm vào một mã sẽ mở cửa sổ chi tiết gồm lượng bán 8 tuần gần nhất và dự báo 7 ngày tới.")
@@ -518,7 +522,8 @@ def chuong5(rep, fe, ff, fi, fs):
           "trong trình duyệt nên lần sau mở lại không phải nhập lại.")
     rep.figure(C.DIR_FIG / "H5_web_forecast.png", "Màn hình Dự báo AI", width=15.5, source="Nguồn: Em xây dựng.")
     rep.figure(C.DIR_FIG / "H5_web_stock.png", "Màn hình Kiểm kho và nhập hàng", width=15.5, source="Nguồn: Em xây dựng.")
-    rep.h2("4.10. Thảo luận")
+    vong_lap(rep)
+    rep.h2("4.11. Thảo luận")
     rep.p("Kết quả Chương 4 cho thấy với dữ liệu bán lẻ thưa, giá trị lớn nhất không nằm ở việc giảm thêm vài điểm phần trăm sai số mà ở việc chuyển "
           "dự báo thành quyết định có tính tới bất định: tồn kho an toàn theo σ của từng mã và mức nhập theo phân vị cải thiện tỷ lệ đáp ứng rõ rệt "
           "hơn so với việc thay mô hình. Mô hình LightGBM tốt hơn cách nhẩm ở cấp nhóm hàng, đặc biệt ở nhóm gián đoạn và cục, nhưng ưu thế chưa có ý "
@@ -528,6 +533,43 @@ def chuong5(rep, fe, ff, fi, fs):
     rep.p("Chương 4 đã trả lời câu hỏi nghiên cứu thứ ba và thứ tư: ở cấp nhóm hàng, mô hình được chọn giảm WAPE theo tuần so với cách nhẩm nhưng chưa "
           "có ý nghĩa thống kê; ở cấp mã hàng sai số lớn nên dự báo chủ yếu dùng để định lượng bất định. Chính sách tồn kho an toàn theo ABC cho hàng thường kết hợp mức nhập "
           "theo phân vị cho hàng tươi giảm đáng kể hàng thiếu và lợi nhuận bị mất, đổi lại tồn kho bình quân tăng – một đánh đổi có thể điều chỉnh qua mức phục vụ.")
+
+
+def vong_lap(rep):
+    """Mục 4.10 – vòng lặp tự đánh giá và học lại (số liệu từ lần chạy thử thật, outputs/facts_vong_lap.json)."""
+    f = OUT / "facts_vong_lap.json"
+    v = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    rep.h2("4.10. Vòng lặp tự đánh giá và học lại")
+    rep.p("Giống báo cáo trước, hệ thống không dừng ở một lần huấn luyện mà có vòng lặp tự đánh giá và cải thiện. Mỗi lần chạy, dự báo "
+          "7 ngày tới của từng mã A, B được lưu lại (snapshot). Khi cửa hàng nạp file KiotViet mới trên trang “Nạp dữ liệu & học lại”, "
+          "hệ thống thực hiện bốn bước (" + rep.next_fig() + "):")
+    rep.numbered(["Nạp và làm sạch file mới theo đúng quy trình B01–B03; file Excel gốc bị xoá ngay sau khi nạp vì có tên nhân viên.",
+                  "Đối chiếu snapshot của lần chạy trước với số bán thực tế của đúng những ngày đó, tính WAPE ngày, WAPE tuần và độ lệch, "
+                  "tách theo nhóm A và B.",
+                  "Quyết định học lại khi có từ 7 ngày dữ liệu mới trở lên, hoặc WAPE tuần vượt 1,2 lần mức sai số lúc kiểm định "
+                  "(dấu hiệu “trôi” – nhu cầu đã thay đổi), hoặc độ lệch vượt ±15%.",
+                  "Nếu cần học lại: chạy lại kiểm định trượt 12 mô hình, chọn mô hình theo quy tắc đã cố định, tính lại SS, ROP, EOQ, "
+                  "Min/Max và cảnh báo; kết quả đối chiếu được ghi vào trang “Lịch sử đánh giá”."])
+    rep.p("Trên máy chủ web miễn phí, việc học lại chạy ở chế độ nhanh (ít mốc huấn luyện và ít cây hơn); mỗi lần nạp được xử lý trong "
+          "một thư mục tạm riêng nên không ghi đè dữ liệu mẫu và không lẫn dữ liệu giữa các người dùng.")
+    if v:
+        dg = v["danh_gia"]
+        rep.p(f"Để kiểm tra vòng lặp trên dữ liệu thật, em chạy hệ thống hai lần như cửa hàng sẽ dùng hằng tuần. Lần 1 chỉ nạp dữ liệu tới "
+              f"26/07/2026; hệ thống học và lưu dự báo cho tuần 27/07 – 02/08/2026. Lần 2 nạp file đầy đủ tới 02/08/2026. Hệ thống tự đối "
+              f"chiếu dự báo tuần trước với thực tế của {vn(dg['so_ma'])} mã trong {dg['so_ngay']} ngày: WAPE tuần {pct(dg['WAPE_tuan'])}, "
+              f"WAPE ngày {pct(dg['WAPE_ngay'])}, độ lệch {pct(dg['Bias'])}"
+              + (f" (nhóm A: {pct(dg['WAPE_tuan_A'])}, nhóm B: {pct(dg['WAPE_tuan_B'])})" if 'WAPE_tuan_A' in dg and 'WAPE_tuan_B' in dg else "")
+              + f". So với mức tham chiếu lúc kiểm định ({pct(v['tham_chieu'])}), trạng thái là: “{v['quyet_dinh']['trang_thai']}” Hệ thống quyết "
+              f"định học lại vì {'; '.join(v['quyet_dinh']['ly_do'])}; toàn bộ lần 2 mất khoảng {v['thoi_gian_phut']} phút trên máy tính cá nhân.")
+        ls = pd.DataFrame(v["lich_su"])
+        t = pd.DataFrame({"Tuần dự báo": ls["tu"].str[8:10] + "/" + ls["tu"].str[5:7] + " – " + ls["den"].str[8:10] + "/" + ls["den"].str[5:7],
+                          "Nguồn": ls["nguon"], "WAPE tuần": ls["WAPE_tuan"].map(pct), "Độ lệch": ls["Bias"].map(pct)})
+        rep.table(t, "Lịch sử sai số dự báo theo tuần trong vòng lặp tự đánh giá",
+                  note="Các dòng “Kiểm định trượt (minh hoạ)” dựng từ 12 mốc kiểm định, mỗi mốc như một tuần vận hành; dòng “Dự báo thật” là "
+                       "kết quả đối chiếu thật giữa lần chạy 1 và lần chạy 2.")
+    for f_, ten in (("H5_web_nap.png", "Trang Nạp dữ liệu và học lại mô hình"), ("H5_web_lich_su.png", "Trang Lịch sử đánh giá của vòng lặp")):
+        if (FIG / f_).exists():
+            rep.figure(FIG / f_, ten, width=15.5, source="Nguồn: Em xây dựng.")
 
 
 # ============================== CHƯƠNG 6 + KẾT LUẬN ==============================
@@ -557,6 +599,7 @@ def chuong6(rep, fe, ff, fi):
         ("Kiểm định", "Diebold–Mariano trên dữ liệu chéo", "Wilcoxon cho dữ liệu chéo; DM đúng trên chuỗi thời gian (Newey–West)"),
         ("Tồn kho", "Phân vị newsvendor", "Thêm SS, ROP, EOQ, Min/Max theo mức phục vụ ABC; độ nhạy L và S; hàng tươi riêng"),
         ("Cảnh báo", "—", "Bảng cảnh báo từ dữ liệu bán và màn hình kiểm tra tồn kho theo tồn khả dụng"),
+        ("Vòng lặp tự đánh giá", "Có, minh hoạ trên dữ liệu kiểm định", "Chạy thật hai lần nạp dữ liệu: tự đối chiếu tuần 27/07–02/08 và tự học lại khi độ lệch vượt ±15%"),
         ("Ứng dụng web", "Streamlit 8 màn hình", "Giao diện HTML/JavaScript 7 màn hình kiểu ShelfSense, có bản HTML độc lập; nhập tồn và xuất đơn nhập hàng")],
         columns=["Nội dung", "Báo cáo trước", "Báo cáo này"]), "So sánh với báo cáo trước", source="Nguồn: Em tổng hợp.", align_num=False, font=10)
     rep.h2("5.4. Đóng góp của đề tài")

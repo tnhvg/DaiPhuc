@@ -150,6 +150,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <select id="lb-stage"><option value="cham">8 tuần chấm điểm</option><option value="chon">4 tuần chọn mô hình</option></select></div><div class="chart lg"><canvas id="c-lb"></canvas></div></div>
     <div class="card"><h3>Mô hình “nhìn” vào đâu? (SHAP)</h3><div class="sub">|SHAP| trung bình của LightGBM cấp nhóm hàng.</div><div class="chart lg"><canvas id="c-shap"></canvas></div></div>
    </div>
+   <div class="card" style="margin-top:18px"><h3>Vòng lặp tự đánh giá – sai số dự báo từng tuần (cấp mã hàng A, B)</h3><div class="sub">Mỗi lần chạy lưu dự báo 7 ngày; khi nạp dữ liệu mới, dự báo đó được đối chiếu với thực tế. Vượt ngưỡng (đường đỏ) → học lại mô hình. Nạp dữ liệu ở trang “Nạp dữ liệu &amp; học lại”.</div><div class="chart sm"><canvas id="c-loop"></canvas></div></div>
    <div class="card" style="margin-top:18px"><h3>Sai số theo cấp gộp</h3><div class="sub">WAPE theo tuần giảm mạnh khi gộp lên cấp cao hơn.</div><div id="tbl-capgop"></div><div class="note" id="kd-note" style="margin-top:12px"></div></div>
   </section>
 
@@ -386,6 +387,12 @@ function renderForecast(){
   const cg = D.cap_gop, caps = ['Nhóm cấp 3','Ngành hàng','Toàn cửa hàng'], ms = [...new Set(cg.map(r=>r.mo_hinh))];
   document.getElementById('tbl-capgop').innerHTML = table([{t:'Cấp gộp',k:'cap'}].concat(ms.map(m=>({t:TEN[m]||m, n:1, f:r=>pct(r[m])}))),
     caps.map(c=>Object.assign({cap:c}, ...cg.filter(r=>r.cap===c).map(r=>({[r.mo_hinh]:r.WAPE_tuan})))));
+  const ls = D.lich_su || [], ref = (D.diem_ma_hang.find(r=>r.giai_doan==='cham' && r.ten===D.meta.mo_hinh_ma_hang)||{}).WAPE_tuan;
+  chart('c-loop', {type:'bar', data:{labels:ls.map(r=>(r.tu||'').slice(8)+'/'+(r.tu||'').slice(5,7)), datasets:[
+    {label:'WAPE tuần (%)', data:ls.map(r=>r.WAPE_tuan*100), borderRadius:4, backgroundColor:ls.map(r=>(r.nguon||'').startsWith('Dự báo thật')?C.violet:'#9db7f3')},
+    {label:'Độ lệch (%)', data:ls.map(r=>r.Bias*100), type:'line', borderColor:C.orange, backgroundColor:C.orange, tension:.3},
+    {label:'Ngưỡng học lại (1,2 × mức kiểm định)', data:ls.map(()=>ref?ref*120:null), type:'line', borderColor:C.red, borderDash:[5,4], pointRadius:0}]},
+    options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{afterLabel:c=>ls[c.dataIndex].nguon}}}}});
   const kd = D.kiem_dinh;
   document.getElementById('kd-note').innerHTML = `Kiểm định so với cách nhẩm TB28: Wilcoxon trên ${kd.so_chuoi} nhóm hàng p = ${fmt(kd.wilcoxon_p,3)}; Diebold–Mariano trên ${kd.so_ngay_dm} ngày p = ${fmt(kd.dm_p,3)} → ưu thế <b>chưa có ý nghĩa thống kê</b> ở mức 5%. Giá trị lớn nhất đến từ chính sách tồn kho dựa trên độ bất định của dự báo.`;
 }

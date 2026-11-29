@@ -167,7 +167,7 @@ FEATS = ["h", "thu", "ngay_thang", "le", "m7", "m28", "m56", "m112", "smt", "p28
 
 
 def train_lgbm(train, objective, seed=C.SEED):
-    params = dict(objective=objective, n_estimators=450, learning_rate=0.04, num_leaves=31, min_child_samples=40,
+    params = dict(objective=objective, n_estimators=250 if C.NHANH else 450, learning_rate=0.04, num_leaves=31, min_child_samples=40,
                   subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0, random_state=seed, verbose=-1)
     if objective == "tweedie":
         params["tweedie_variance_power"] = 1.3
@@ -215,7 +215,7 @@ def chay_level(level):
 
     # bảng đặc trưng cho mọi mốc (mỗi 2 ngày ở lịch sử để huấn luyện, đủ mọi mốc kiểm định)
     i_min = 120
-    buoc = 2 if level == "nhom3" else 4
+    buoc = (4 if level == "nhom3" else 8) if C.NHANH else (2 if level == "nhom3" else 4)
     goc_train_all = [d for d in Y.index[i_min::buoc] if d <= goc_cuoi]
     goc_all = sorted(set(goc_train_all) | set(gocs))
     F = dac_trung_tai_goc(Y, goc_all, ma_id, le_ngay, hd_ngay, kieu_code, nhom_code)

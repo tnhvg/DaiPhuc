@@ -75,7 +75,12 @@ def main():
     for h in ("DANH MỤC CÁC BẢNG BIỂU", "DANH MỤC CÁC HÌNH VẼ", "DANH MỤC CÁC KÝ HIỆU"):
         rep.ensure_page_break(h)
     out = C.ROOT / "reports" / "Bao_cao_DaiPhuc.docx"
-    rep.save(out)
+    try:
+        rep.save(out)
+    except PermissionError:   # file đang mở trong Word -> lưu bản mới bên cạnh, không đụng file đang mở
+        out = out.with_name("Bao_cao_DaiPhuc_ban_moi.docx")
+        rep.save(out)
+        print("Bao_cao_DaiPhuc.docx đang mở trong Word -> đã lưu sang", out.name)
     print("Đã lưu", out, "| bảng:", len(rep.ds_bang), "| hình:", len(rep.ds_hinh))
 
 

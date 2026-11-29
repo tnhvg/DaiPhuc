@@ -1,0 +1,6 @@
+# Thêm cho chạy toàn bộ trên máy (SHAP, sinh báo cáo Word, kiểm thử)
+-r requirements.txt
+shap
+python-docx
+pymupdf
+pytest
